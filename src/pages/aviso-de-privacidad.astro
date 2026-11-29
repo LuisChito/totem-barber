@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import { getBusiness } from '../lib/api';
+const b = await getBusiness();
+---
+<Base title="Aviso de privacidad | Tótem Barber Studio" description="Aviso de privacidad de Tótem Barber Studio: qué datos pedimos al agendar y para qué los usamos." path="/aviso-de-privacidad">
+  <article class="section">
+    <div class="wrap prose">
+      <h1>Aviso de privacidad</h1>
+      <p><strong>Responsable.</strong> {b.name}, con domicilio en {b.address}, {b.city}, es responsable del uso y protección de tus datos personales conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.</p>
+      <h2>Qué datos pedimos</h2>
+      <p>Al agendar en línea te pedimos tu nombre y tu número de WhatsApp. No pedimos datos bancarios ni datos sensibles.</p>
+      <h2>Para qué los usamos</h2>
+      <ul>
+        <li>Registrar y administrar tu cita.</li>
+        <li>Enviarte la confirmación y recordatorios de tu cita por WhatsApp.</li>
+        <li>Guardar tu historial de visitas para atenderte mejor.</li>
+        <li>De forma ocasional, invitarte a regresar si tiene tiempo que no nos visitas. Puedes pedir que no te escribamos.</li>
+      </ul>
+      <p>No vendemos ni compartimos tus datos con terceros, salvo el proveedor de mensajería (WhatsApp/Meta) necesario para enviarte los mensajes.</p>
+      <h2>Tus derechos (ARCO)</h2>
+      <p>Puedes acceder, rectificar, cancelar u oponerte al uso de tus datos escribiendo a <a href={`mailto:${b.email}`}>{b.email}</a> o por WhatsApp al {b.phone}. Responderemos en un máximo de 20 días hábiles.</p>
+      <h2>Cambios</h2>
+      <p>Cualquier cambio a este aviso se publicará en esta página.</p>
+      <p class="muted">Última actualización: noviembre de 2026.</p>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .prose { max-width: 72ch; display: grid; gap: 16px; }
+  h1 { font-size: var(--t-xl); }
+  h2 { font-size: 1.5rem; margin-top: 12px; }
+  ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+</style>

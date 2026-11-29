@@ -1,0 +1,47 @@
+---
+// El tótem de servicios: bloques apilados como el glifo del logo. El elemento memorable del sitio.
+import type { Service } from '../lib/types';
+import { price, duration } from '../lib/format';
+interface Props { services: Service[]; detailed?: boolean }
+const { services, detailed = false } = Astro.props;
+---
+<ol class="totem" aria-label="Servicios y precios">
+  {services.map((s, i) => (
+    <li class:list={['block', { featured: s.slug === 'totem-plus' }]} style={`--i:${i}`}>
+      <div class="block-main">
+        <h3>{s.name}</h3>
+        {(detailed || s.slug === 'totem-plus') && <p class="desc">{s.description}</p>}
+      </div>
+      <div class="block-meta">
+        <span class="price">{price(s.price_cents)}</span>
+        <span class="dur">{duration(s.duration_min)}</span>
+      </div>
+      <a class="block-cta" href={`/agendar?servicio=${s.slug}`} aria-label={`Agendar ${s.name}`}>Agendar</a>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .totem { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .block { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 8px 20px; align-items: center;
+    padding: 20px 22px; background: var(--concreto); border: 1px solid var(--linea); border-left: 3px solid var(--oro); }
+  /* en pantallas grandes las piezas alternan ancho, como los segmentos apilados del tótem del logo */
+  @media (min-width: 900px) {
+    .totem { justify-items: center; }
+    .block { grid-template-columns: 1fr auto auto; padding: 22px 28px; }
+    .block:nth-child(odd) { width: 92%; }
+    .block:nth-child(even) { width: 100%; }
+  }
+  .block:first-child { border-top-left-radius: 14px; border-top-right-radius: 14px; }
+  .block:last-child { border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; }
+  .featured { background: linear-gradient(90deg, #3a301a 0%, var(--concreto-2) 60%); border-color: #6b5a2c; border-left-color: var(--oro-claro); }
+  h3 { font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem); }
+  .desc { color: var(--piedra); font-size: var(--t-sm); margin-top: 6px; max-width: 62ch; }
+  .block-meta { display: grid; justify-items: end; gap: 2px; }
+  .price { font-family: var(--f-display); font-size: 1.9rem; font-weight: 600; color: var(--oro-claro); line-height: 1; font-variant-numeric: lining-nums; }
+  .dur { color: var(--piedra); font-size: var(--t-sm); white-space: nowrap; }
+  .block-cta { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; min-height: 44px; color: var(--hueso); font-weight: 600; font-size: var(--t-sm);
+    text-decoration: underline; text-decoration-color: var(--oro); text-underline-offset: 5px; }
+  .block-cta:hover { color: var(--oro-claro); }
+  @media (min-width: 900px) { .block-cta { grid-column: auto; justify-self: end; padding-left: 12px; } }
+</style>

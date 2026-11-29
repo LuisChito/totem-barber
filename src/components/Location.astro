@@ -1,0 +1,69 @@
+---
+import type { Business } from '../lib/types';
+import Icon from './Icon.astro';
+import { DAY_NAMES, hour12, waLink } from '../lib/format';
+interface Props { business: Business }
+const { business: b } = Astro.props;
+const order = [1, 2, 3, 4, 5, 6, 0];
+---
+<section class="section" id="ubicacion" aria-labelledby="ubicacion-title">
+  <div class="wrap grid">
+    <div class="info">
+      <h2 id="ubicacion-title">Dónde estamos</h2>
+      <p class="addr"><Icon name="pin" /> <span>{b.address}<br />{b.city}</span></p>
+      <div class="actions">
+        <a class="btn btn-oro" href={b.maps_url} target="_blank" rel="noopener"><Icon name="pin" /> Cómo llegar</a>
+        <a class="btn" href={`tel:${b.phone}`}><Icon name="phone" /> Llamar</a>
+        <a class="btn" href={waLink(b.phone, 'Hola Tótem, tengo una pregunta')} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a>
+      </div>
+    </div>
+    <div class="hours-card">
+      <h3>Horario</h3>
+      <table>
+        <caption class="sr-only">Horario de atención</caption>
+        <tbody>
+          {order.map((wd) => {
+            const h = b.hours.find((x) => x.weekday === wd);
+            return (
+              <tr data-wd={wd}>
+                <th scope="row">{DAY_NAMES[wd]}</th>
+                <td>{h ? `${hour12(h.open)} – ${hour12(h.close)}` : 'Cerrado'}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p class="today" id="hoy" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+<script is:inline define:vars={{ hours: b.hours }}>
+  // Resalta el día de hoy (hora de Mérida) y dice si está abierto ahora.
+  (function () {
+    const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Merida', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+    const g = (t) => p.find((x) => x.type === t).value;
+    const wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(g('weekday'));
+    const now = (g('hour') === '24' ? '00' : g('hour')) + ':' + g('minute');
+    const row = document.querySelector('tr[data-wd="' + wd + '"]');
+    if (row) row.classList.add('is-today');
+    const h = hours.find((x) => x.weekday === wd);
+    const el = document.getElementById('hoy');
+    if (el) el.textContent = h && now >= h.open && now < h.close ? 'Abierto ahora · cierra a las ' + h.close : 'Cerrado en este momento';
+  })();
+</script>
+
+<style>
+  .grid { display: grid; gap: 32px; }
+  @media (min-width: 900px) { .grid { grid-template-columns: 1fr 380px; align-items: start; } }
+  .info { display: grid; gap: 20px; }
+  .addr { display: flex; gap: 10px; font-size: var(--t-md); }
+  .addr :global(svg) { color: var(--oro); flex: none; margin-top: 4px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .hours-card { background: var(--concreto); border: 1px solid var(--linea); border-radius: 14px; padding: 22px; display: grid; gap: 12px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 0; border-bottom: 1px solid var(--linea); text-align: left; font-weight: 400; }
+  td { text-align: right; }
+  tr:last-child th, tr:last-child td { border-bottom: 0; }
+  :global(tr.is-today) th, :global(tr.is-today) td { color: var(--oro-claro); font-weight: 600; }
+  .today { color: var(--piedra); font-size: var(--t-sm); min-height: 1.4em; }
+</style>

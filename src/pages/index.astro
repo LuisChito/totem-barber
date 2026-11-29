@@ -1,0 +1,94 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import ServiceTotem from '../components/ServiceTotem.astro';
+import BarberCard from '../components/BarberCard.astro';
+import Gallery from '../components/Gallery.astro';
+import Reviews from '../components/Reviews.astro';
+import Location from '../components/Location.astro';
+import Faq from '../components/Faq.astro';
+import Icon from '../components/Icon.astro';
+import { getBusiness, getServices, getBarbers } from '../lib/api';
+import { buildFaqJsonLd } from '../lib/seo';
+import { FAQ } from '../lib/faq';
+
+const business = await getBusiness();
+const services = await getServices();
+const barbers = await getBarbers();
+const includes = [
+  { t: 'Toalla caliente', d: 'Abre el poro y suaviza la barba antes de la navaja.' },
+  { t: 'Vapor de ozono', d: 'Limpia y relaja la piel durante el servicio de barba.' },
+  { t: 'Mascarilla negra', d: 'Retira puntos negros en cada corte de cabello.' },
+  { t: 'Bebida de cortesía', d: 'Algo para tomar mientras te atendemos.' },
+];
+---
+<Base
+  title="Tótem Barber Studio | Barbería en Mérida, Yucatán"
+  description="Barbería en Mérida: cortes, fade, barba con toalla caliente, faciales y cejas. 5.0 en 18 reseñas. Agenda tu cita en línea en Tótem Barber Studio, Francisco de Montejo."
+  path="/"
+  jsonLd={[buildFaqJsonLd(FAQ)]}
+>
+  <Hero business={business} />
+
+  <section class="section" id="servicios" aria-labelledby="servicios-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="servicios-title">Servicios y precios</h2>
+        <p class="lead">Precios fijos, sin sorpresas. Elige tu servicio y agenda directo con el barbero que prefieras.</p>
+      </div>
+      <ServiceTotem services={services} />
+      <p class="more"><a href="/servicios">Ver qué incluye cada servicio</a></p>
+    </div>
+  </section>
+
+  <section class="section includes" aria-labelledby="incluye-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="incluye-title">En cada visita</h2>
+        <p class="lead">Lo que hace diferente sentarse en una silla de Tótem.</p>
+      </div>
+      <ul class="inc-list">
+        {includes.map((i) => <li><Icon name="check" /><div><h3>{i.t}</h3><p class="muted">{i.d}</p></div></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="equipo" aria-labelledby="equipo-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="equipo-title">El equipo</h2>
+        <p class="lead">Barberos con años de oficio en fade, tijera, grecas y diseño. Elige con quién quieres tu corte.</p>
+      </div>
+      <div class="team">{barbers.map((b) => <BarberCard barber={b} />)}</div>
+    </div>
+  </section>
+
+  <Gallery instagram={business.instagram} />
+  <Reviews rating={business.rating} />
+  <Location business={business} />
+  <Faq items={FAQ} />
+
+  <section class="section final" aria-labelledby="final-title">
+    <div class="wrap final-body">
+      <h2 id="final-title">Tu próximo corte, a un minuto de distancia.</h2>
+      <p class="lead">Elige servicio, barbero y horario. Te confirmamos al momento y te recordamos por WhatsApp.</p>
+      <a class="btn btn-oro" href="/agendar"><Icon name="calendar" /> Agendar cita</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .more { margin-top: 20px; }
+  .includes { background: #181715; border-block: 1px solid var(--linea); }
+  .inc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px; }
+  @media (min-width: 720px) { .inc-list { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .inc-list { grid-template-columns: repeat(4, 1fr); } }
+  .inc-list li { display: flex; gap: 14px; }
+  .inc-list :global(svg) { color: var(--oro); flex: none; margin-top: 4px; }
+  .inc-list h3 { font-size: 1.35rem; margin-bottom: 4px; }
+  .team { display: grid; gap: 16px; }
+  @media (min-width: 720px) { .team { grid-template-columns: repeat(3, 1fr); } }
+  .final { text-align: left; }
+  .final-body { display: grid; gap: 16px; justify-items: start; border-top: 1px solid var(--linea); padding-top: clamp(40px, 7vw, 72px); }
+  .final h2 { font-size: var(--t-xl); max-width: 22ch; }
+</style>

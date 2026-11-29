@@ -1,0 +1,40 @@
+---
+import { responsive } from '../lib/images';
+import Icon from './Icon.astro';
+import type { Business } from '../lib/types';
+interface Props { business: Business }
+const { business: b } = Astro.props;
+const img = responsive('hero', 'barbero-trabajando');
+---
+<section class="hero" aria-labelledby="hero-title">
+  <img class="hero-img" src={img.src} srcset={img.srcset} sizes="100vw" width={img.width} height={img.height}
+    alt="Barbero de Tótem haciendo un corte a un cliente en el local de Mérida" fetchpriority="high" decoding="async" />
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="wrap hero-body">
+    <p class="kicker"><Icon name="pin" size={16} /> Francisco de Montejo, Mérida</p>
+    <h1 id="hero-title">La barbería de Mérida donde cada corte se trabaja con calma.</h1>
+    <p class="hero-lead">Corte, barba, facial y cejas con toalla caliente, vapor de ozono y una bebida mientras esperas. Agenda en línea en menos de un minuto.</p>
+    <div class="hero-actions">
+      <a class="btn btn-oro" href="/agendar"><Icon name="calendar" /> Agendar cita</a>
+      <a class="btn" href="/servicios">Ver servicios y precios</a>
+    </div>
+    <p class="rating"><span class="stars" aria-hidden="true"><Icon name="star" size={16} /><Icon name="star" size={16} /><Icon name="star" size={16} /><Icon name="star" size={16} /><Icon name="star" size={16} /></span>
+      {b.rating.value.toFixed(1)} de 5 en {b.rating.count} reseñas</p>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; min-height: min(88vh, 760px); display: grid; align-items: end; overflow: hidden; isolation: isolate; }
+  .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 30%; z-index: -2; }
+  .hero-shade { position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(180deg, rgba(20,19,18,.15) 0%, rgba(20,19,18,.55) 45%, rgba(20,19,18,.97) 92%),
+                linear-gradient(90deg, rgba(20,19,18,.85) 0%, rgba(20,19,18,.2) 70%); }
+  .hero-body { display: grid; gap: 20px; padding-top: 120px; padding-bottom: clamp(40px, 7vw, 80px); max-width: var(--max); }
+  .kicker { display: inline-flex; align-items: center; gap: 6px; color: var(--oro-claro); font-size: var(--t-sm); font-weight: 500; }
+  h1 { font-size: var(--t-2xl); max-width: 16ch; font-weight: 600; animation: rise .9s var(--ease) both; }
+  .hero-lead { font-size: var(--t-md); color: #d8d1c4; max-width: 52ch; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .rating { display: flex; align-items: center; gap: 10px; color: var(--piedra); font-size: var(--t-sm); }
+  .stars { display: inline-flex; gap: 2px; color: var(--oro); }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+</style>

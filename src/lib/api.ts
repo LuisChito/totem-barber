@@ -31,6 +31,15 @@ function once<T>(key: string, fn: () => Promise<T>): Promise<T> {
   return (cache[key] ??= fn()) as Promise<T>;
 }
 
-export const getBusiness = () => once('b', () => load<Business>('/api/public/business', businessFallback as Business));
+// Si el dueño aún no llenó algún dato en el panel (ej. dirección), se completa con el respaldo local.
+function fill(b: Business): Business {
+  const fb = businessFallback as Business;
+  const out = { ...fb, ...b } as Business;
+  for (const k of ['address', 'city', 'maps_url', 'phone', 'email', 'instagram'] as const) if (!out[k]) out[k] = fb[k];
+  if (!out.hours?.length) out.hours = fb.hours;
+  return out;
+}
+
+export const getBusiness = () => once('b', async () => fill(await load<Business>('/api/public/business', businessFallback as Business)));
 export const getServices = () => once('s', () => load<Service[]>('/api/public/services', servicesFallback as Service[]));
 export const getBarbers = () => once('p', () => load<Barber[]>('/api/public/barbers', barbersFallback as Barber[]));

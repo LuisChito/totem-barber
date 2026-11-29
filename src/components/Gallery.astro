@@ -1,0 +1,35 @@
+---
+import gallery from '../data/gallery.json';
+import { responsive } from '../lib/images';
+import Icon from './Icon.astro';
+interface Props { instagram: string }
+const { instagram } = Astro.props;
+const items = gallery.map((g) => ({ ...g, img: responsive('gallery', g.name) }));
+---
+<section class="section" id="galeria" aria-labelledby="galeria-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="galeria-title">Trabajos recientes</h2>
+      <p class="lead">Fades, texturas, diseños a navaja y barba perfilada. Más en nuestro Instagram.</p>
+    </div>
+  </div>
+  <div class="strip" role="list">
+    {items.map((g) => (
+      <figure role="listitem">
+        <img src={g.img.src} srcset={g.img.srcset} sizes="(min-width: 900px) 280px, 62vw" width={g.img.width} height={g.img.height} alt={g.alt} loading="lazy" decoding="async" />
+      </figure>
+    ))}
+  </div>
+  <div class="wrap">
+    <a class="btn ig" href={instagram} target="_blank" rel="noopener"><Icon name="instagram" /> Ver más en Instagram</a>
+  </div>
+</section>
+
+<style>
+  .strip { display: grid; grid-auto-flow: column; grid-auto-columns: min(62vw, 280px); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+    padding: 0 var(--gutter) 12px; scrollbar-width: thin; scrollbar-color: var(--linea) transparent; }
+  @media (min-width: 1240px) { .strip { padding-inline: calc((100vw - var(--max)) / 2 + var(--gutter)); } }
+  figure { margin: 0; scroll-snap-align: start; border-radius: 12px; overflow: hidden; background: var(--concreto); aspect-ratio: 9 / 16; }
+  figure img { width: 100%; height: 100%; object-fit: cover; }
+  .ig { margin-top: 24px; }
+</style>

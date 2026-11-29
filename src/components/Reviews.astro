@@ -1,0 +1,35 @@
+---
+import reviews from '../data/reviews.json';
+import Icon from './Icon.astro';
+interface Props { rating: { value: number; count: number } }
+const { rating } = Astro.props;
+---
+<section class="section reviews" aria-labelledby="resenas-title">
+  <div class="wrap layout">
+    <div class="score">
+      <h2 id="resenas-title">Lo que dicen los clientes</h2>
+      <p class="big" aria-label={`${rating.value.toFixed(1)} de 5 estrellas`}>{rating.value.toFixed(1)}</p>
+      <p class="stars" aria-hidden="true">{[1, 2, 3, 4, 5].map(() => <Icon name="star" size={22} />)}</p>
+      <p class="muted">{rating.count} reseñas de clientes que agendaron en línea.</p>
+    </div>
+    <ul class="list">
+      {reviews.map((r) => (
+        <li><blockquote><p>{r.text}</p><footer>{r.name}</footer></blockquote></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .reviews { background: #181715; border-block: 1px solid var(--linea); }
+  .layout { display: grid; gap: 40px; }
+  @media (min-width: 900px) { .layout { grid-template-columns: 320px 1fr; align-items: start; } }
+  .score { display: grid; gap: 8px; }
+  .big { font-family: var(--f-display); font-size: 5.5rem; line-height: .9; color: var(--oro-claro); font-weight: 600; margin-top: 16px; }
+  .stars { display: flex; gap: 4px; color: var(--oro); }
+  .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  @media (min-width: 640px) { .list { grid-template-columns: 1fr 1fr; } }
+  blockquote { margin: 0; padding: 18px 20px; border-left: 2px solid var(--oro); background: var(--concreto); border-radius: 0 10px 10px 0; display: grid; gap: 10px; height: 100%; }
+  blockquote p { font-family: var(--f-display); font-size: 1.3rem; line-height: 1.35; }
+  blockquote footer { color: var(--piedra); font-size: var(--t-sm); font-weight: 600; }
+</style>

@@ -11,7 +11,7 @@ const args = process.argv.slice(2);
 const root = args.includes('--root') ? args[args.indexOf('--root') + 1] : process.cwd();
 const RAW = join(root, 'src', 'assets', 'raw');
 const OUT = join(root, 'src', 'assets', 'img');
-const WIDTHS = [400, 800, 1200];
+const WIDTHS = [400, 800, 1200, 1600];
 const ALTS = {
   'fade-texturizado': 'Corte fade con textura rizada en Tótem Barber Studio',
   'cliente-en-silla': 'Cliente en la silla de barbería de Tótem en Mérida',

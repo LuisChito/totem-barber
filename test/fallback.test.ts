@@ -28,3 +28,18 @@ describe('api fallback', () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe('business merge', () => {
+  it('completa campos vacíos de la API con el respaldo', async () => {
+    vi.resetModules();
+    vi.stubEnv('PUBLIC_API_URL', 'http://api.test');
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ name: 'Tótem', phone: '9902065981', address: '', maps_url: '', hours: [{ weekday: 1, open: '10:00', close: '19:00' }], rating: { value: 5, count: 20 } }), { status: 200 })));
+    const { getBusiness } = await import('../src/lib/api');
+    const b = await getBusiness();
+    expect(b.address).toContain('Calle 36');
+    expect(b.maps_url).toContain('google.com/maps');
+    expect(b.hours[0].open).toBe('10:00');
+    expect(b.rating.count).toBe(20);
+    vi.unstubAllGlobals();
+  });
+});
