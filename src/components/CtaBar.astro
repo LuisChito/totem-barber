@@ -1,0 +1,19 @@
+---
+import type { Business } from '../lib/types';
+import Icon from './Icon.astro';
+import { waLink } from '../lib/format';
+interface Props { business: Business }
+const { business: b } = Astro.props;
+---
+<div class="cta-bar" role="region" aria-label="Agendar">
+  <a class="btn btn-oro" href="/agendar"><Icon name="calendar" /> Agendar cita</a>
+  <a class="btn wa" href={waLink(b.phone, 'Hola Tótem, quiero agendar una cita')} target="_blank" rel="noopener" aria-label="WhatsApp"><Icon name="whatsapp" /></a>
+</div>
+
+<style>
+  .cta-bar { position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+    background: rgba(20, 19, 18, .94); backdrop-filter: blur(10px); border-top: 1px solid var(--linea); }
+  .cta-bar .btn-oro { flex: 1; }
+  .wa { width: 48px; padding: 0; }
+  @media (min-width: 900px) { .cta-bar { display: none; } }
+</style>

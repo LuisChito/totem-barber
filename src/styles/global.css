@@ -1,0 +1,65 @@
+/* Tótem Barber Studio — tokens y base. Carbón + oro del logo, concreto de los muros del local. */
+@import '@fontsource-variable/cormorant-garamond';
+@import '@fontsource-variable/montserrat';
+
+:root {
+  --carbon: #141312;
+  --concreto: #24221f;
+  --concreto-2: #2f2c28;
+  --linea: #3d3934;
+  --oro: #c9a24a;
+  --oro-claro: #e3c67e;
+  --hueso: #ece6da;
+  --piedra: #a49d92;
+  --ok: #7fc89a;
+  --error: #f0a08a;
+
+  --f-display: 'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif;
+  --f-body: 'Montserrat Variable', 'Montserrat', system-ui, sans-serif;
+
+  /* escala tipográfica (razón 1.25 aprox.) */
+  --t-sm: 0.875rem;
+  --t-base: 1rem;
+  --t-md: 1.125rem;
+  --t-lg: 1.5rem;
+  --t-xl: clamp(1.9rem, 1.4rem + 2vw, 2.6rem);
+  --t-2xl: clamp(2.6rem, 1.6rem + 4.5vw, 4.6rem);
+
+  --gutter: 16px;
+  --max: 1160px;
+  --r: 6px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  color-scheme: dark;
+}
+@media (min-width: 720px) { :root { --gutter: 32px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--carbon); color: var(--hueso); font: 400 var(--t-base)/1.6 var(--f-body); overflow-x: hidden; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--oro-claro); text-underline-offset: 3px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; line-height: 1.08; margin: 0; letter-spacing: -0.005em; }
+h2 { font-size: var(--t-xl); }
+h3 { font-size: var(--t-lg); }
+p { margin: 0; }
+:focus-visible { outline: 2px solid var(--oro-claro); outline-offset: 3px; border-radius: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: -999px; top: 8px; z-index: 100; background: var(--oro); color: var(--carbon); padding: 10px 14px; border-radius: var(--r); font-weight: 600; }
+.skip:focus { left: 8px; }
+
+.wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+.section { padding: clamp(56px, 9vw, 112px) 0; }
+.section-head { display: grid; gap: 12px; max-width: 62ch; margin-bottom: clamp(28px, 5vw, 48px); }
+.lead { color: var(--piedra); font-size: var(--t-md); max-width: 60ch; }
+.muted { color: var(--piedra); }
+
+/* botones */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: var(--r);
+  font: 600 var(--t-base)/1 var(--f-body); text-decoration: none; cursor: pointer; border: 1px solid var(--linea); color: var(--hueso); background: transparent;
+  transition: background-color .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease); }
+.btn:hover { border-color: var(--piedra); }
+.btn-oro { background: var(--oro); border-color: var(--oro); color: #1a1408; }
+.btn-oro:hover { background: var(--oro-claro); border-color: var(--oro-claro); }
+.btn svg { width: 20px; height: 20px; flex: none; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

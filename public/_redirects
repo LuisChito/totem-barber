@@ -1,0 +1,2 @@
+/cita/:code  /cita/?codigo=:code  200
+/reservar  /agendar  301

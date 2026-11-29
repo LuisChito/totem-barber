@@ -1,0 +1,53 @@
+---
+import type { Business } from '../lib/types';
+import Icon from './Icon.astro';
+import { DAY_NAMES, hour12, waLink } from '../lib/format';
+interface Props { business: Business }
+const { business: b } = Astro.props;
+const order = [1, 2, 3, 4, 5, 6, 0];
+const wa = waLink(b.phone, 'Hola Tótem, quiero agendar una cita');
+---
+<footer class="site-footer">
+  <div class="wrap grid">
+    <div class="stack">
+      <img src="/logo.webp" alt="Tótem Barber Studio" width="88" height="88" loading="lazy" />
+      <p class="muted">Barbería en Mérida. Cortes, barba, faciales y cejas con toalla caliente, ozono y bebida de cortesía.</p>
+    </div>
+    <div class="stack">
+      <h2 class="h">Visítanos</h2>
+      <p><Icon name="pin" size={18} /> {b.address}{b.city ? `, ${b.city}` : ''}</p>
+      <p><a href={b.maps_url} target="_blank" rel="noopener">Abrir en Google Maps</a></p>
+      <p><Icon name="phone" size={18} /> <a href={`tel:${b.phone}`}>{b.phone.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3')}</a></p>
+      <p><Icon name="whatsapp" size={18} /> <a href={wa} target="_blank" rel="noopener">Escríbenos por WhatsApp</a></p>
+      <p><Icon name="instagram" size={18} /> <a href={b.instagram} target="_blank" rel="noopener">@totem_barber.studio</a></p>
+    </div>
+    <div class="stack">
+      <h2 class="h">Horario</h2>
+      <dl class="hours">
+        {order.map((wd) => {
+          const h = b.hours.find((x) => x.weekday === wd);
+          return (<><dt>{DAY_NAMES[wd]}</dt><dd>{h ? `${hour12(h.open)} – ${hour12(h.close)}` : 'Cerrado'}</dd></>);
+        })}
+      </dl>
+    </div>
+  </div>
+  <div class="wrap legal">
+    <p class="muted">© {new Date().getFullYear()} Tótem Barber Studio · Mérida, Yucatán</p>
+    <a href="/aviso-de-privacidad">Aviso de privacidad</a>
+  </div>
+</footer>
+
+<style>
+  .site-footer { border-top: 1px solid var(--linea); background: #100f0e; padding: 56px 0 calc(96px + env(safe-area-inset-bottom)); }
+  @media (min-width: 900px) { .site-footer { padding-bottom: 32px; } }
+  .grid { display: grid; gap: 40px; }
+  @media (min-width: 760px) { .grid { grid-template-columns: 1.1fr 1fr 1fr; } }
+  .stack { display: grid; gap: 10px; align-content: start; }
+  .stack p { display: flex; align-items: center; gap: 8px; }
+  .stack img { border-radius: 14px; }
+  .h { font-size: 1.4rem; color: var(--oro-claro); }
+  .hours { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; margin: 0; font-size: var(--t-sm); }
+  .hours dt { color: var(--piedra); }
+  .hours dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--linea); font-size: var(--t-sm); }
+</style>

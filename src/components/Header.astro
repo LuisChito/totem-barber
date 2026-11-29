@@ -1,0 +1,40 @@
+---
+import type { Business } from '../lib/types';
+interface Props { business: Business; path: string }
+const { path } = Astro.props;
+const links = [
+  { href: '/servicios', label: 'Servicios' },
+  { href: '/equipo', label: 'Equipo' },
+  { href: '/#galeria', label: 'Trabajos' },
+  { href: '/#ubicacion', label: 'Ubicación' },
+];
+---
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="Tótem Barber Studio, inicio">
+      <img src="/logo.webp" alt="" width="40" height="40" />
+      <span>Tótem <em>Barber Studio</em></span>
+    </a>
+    <nav aria-label="Principal">
+      <ul>
+        {links.map((l) => <li><a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="btn btn-oro btn-agendar" href="/agendar">Agendar cita</a>
+  </div>
+</header>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 40; background: rgba(20, 19, 18, .9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--linea); }
+  .bar { display: flex; align-items: center; gap: 20px; min-height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--hueso); text-decoration: none; font-family: var(--f-display); font-size: 1.35rem; font-weight: 600; }
+  .brand img { width: 40px; height: 40px; border-radius: 8px; }
+  .brand em { font-style: normal; color: var(--piedra); font-weight: 500; }
+  nav { margin-left: auto; display: none; }
+  nav ul { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; }
+  nav a { color: var(--hueso); text-decoration: none; font-size: var(--t-sm); font-weight: 500; padding: 12px 0; }
+  nav a:hover, nav a[aria-current='page'] { color: var(--oro-claro); }
+  .btn-agendar { display: none; }
+  @media (max-width: 480px) { .brand em { display: none; } }
+  @media (min-width: 900px) { nav { display: block; } .btn-agendar { display: inline-flex; } }
+</style>
