@@ -1,0 +1,7 @@
+[
+  { "id": 1, "slug": "corte-de-cabello", "name": "Corte de cabello", "description": "Corte profesional adaptado a tu rostro y estilo. Incluye lavado, mascarilla negra para puntos negros y bebida de cortesía.", "duration_min": 60, "price_cents": 27000 },
+  { "id": 2, "slug": "corte-de-barba", "name": "Corte de barba", "description": "Perfilado de barba con toalla caliente, vapor de ozono y exfoliación facial. Incluye bebida de cortesía.", "duration_min": 40, "price_cents": 20000 },
+  { "id": 3, "slug": "corte-y-barba", "name": "Corte + Barba", "description": "El combo completo: corte, barba con toalla caliente y ozono, facial con exfoliación de cortesía, lavado y bebida.", "duration_min": 90, "price_cents": 39000 },
+  { "id": 4, "slug": "delineado-de-cejas", "name": "Delineado de cejas", "description": "Diseño de cejas preciso, limpio y natural. Incluye bebida de cortesía.", "duration_min": 30, "price_cents": 10000 },
+  { "id": 5, "slug": "totem-plus", "name": "Tótem Plus", "description": "La experiencia completa para eventos especiales: corte con mascarilla negra, barba con exfoliación, toalla caliente y ozono, facial, cejas, lavado y bebida.", "duration_min": 120, "price_cents": 58000 }
+]
