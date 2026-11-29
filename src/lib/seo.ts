@@ -75,3 +75,10 @@ export function buildFaqJsonLd(items: { q: string; a: string }[]) {
     mainEntity: items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })),
   };
 }
+
+/** URL canónica con barra final (igual que el sitemap y el formato de directorios del hosting). */
+export function canonicalURL(site: string, path: string): string {
+  const base = site.replace(/\/$/, '');
+  if (path === '/' || path === '') return base + '/';
+  return base + '/' + path.replace(/^\/|\/$/g, '') + '/';
+}

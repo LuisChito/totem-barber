@@ -13,6 +13,13 @@ const wa = waLink(b.phone, 'Hola Tótem, quiero agendar una cita');
       <img src="/logo.webp" alt="Tótem Barber Studio" width="88" height="88" loading="lazy" />
       <p class="muted">Barbería en Mérida. Cortes, barba, faciales y cejas con toalla caliente, ozono y bebida de cortesía.</p>
     </div>
+    <nav class="stack" aria-label="Secciones">
+      <h2 class="h">Secciones</h2>
+      <a href="/servicios/">Servicios y precios</a>
+      <a href="/equipo/">Nuestros barberos</a>
+      <a href="/agendar/">Agendar cita</a>
+      <a href="/cita/">Consultar mi cita</a>
+    </nav>
     <div class="stack">
       <h2 class="h">Visítanos</h2>
       <p><Icon name="pin" size={18} /> {b.address}{b.city ? `, ${b.city}` : ''}</p>
@@ -41,7 +48,8 @@ const wa = waLink(b.phone, 'Hola Tótem, quiero agendar una cita');
   .site-footer { border-top: 1px solid var(--linea); background: #100f0e; padding: 56px 0 calc(96px + env(safe-area-inset-bottom)); }
   @media (min-width: 900px) { .site-footer { padding-bottom: 32px; } }
   .grid { display: grid; gap: 40px; }
-  @media (min-width: 760px) { .grid { grid-template-columns: 1.1fr 1fr 1fr; } }
+  @media (min-width: 760px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) { .grid { grid-template-columns: 1.1fr .8fr 1fr 1fr; } }
   .stack { display: grid; gap: 10px; align-content: start; }
   .stack p { display: flex; align-items: center; gap: 8px; }
   .stack img { border-radius: 14px; }

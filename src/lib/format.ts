@@ -55,3 +55,15 @@ export function todayISO(now = new Date()): string {
 export function waLink(number: string, text: string): string {
   return `https://wa.me/${number.replace(/\D/g, '').replace(/^(?!52)/, '52')}?text=${encodeURIComponent(text)}`;
 }
+
+/** "tb7k3q", "TB 7K3Q", "7k3q" → "TB-7K3Q" */
+export function normalizeCode(s: string): string {
+  const raw = (s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const body = raw.startsWith('TB') && raw.length === 6 ? raw.slice(2) : raw;
+  return body.length === 4 ? 'TB-' + body : raw;
+}
+
+/** Escapa texto para iCalendar (RFC 5545). */
+export function icsEscape(s: string): string {
+  return s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+}

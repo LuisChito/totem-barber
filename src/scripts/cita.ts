@@ -1,5 +1,5 @@
 // Isla de /cita: consulta el estado por código y permite cancelar con los últimos 4 dígitos.
-import { longDate, hm, price, waLink } from '../lib/format';
+import { longDate, hm, price, waLink, normalizeCode } from '../lib/format';
 import type { AppointmentInfo } from '../lib/types';
 
 interface Config { api: string; phone: string }
@@ -8,7 +8,7 @@ const LABELS: Record<string, string> = { confirmada: 'Confirmada', en_curso: 'En
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 export function mountCita(root: HTMLElement, cfg: Config) {
-  const code = (new URLSearchParams(location.search).get('codigo') || location.pathname.split('/cita/')[1] || '').trim().toUpperCase().replace(/\/$/, '');
+  const code = normalizeCode(new URLSearchParams(location.search).get('codigo') || location.pathname.split('/cita/')[1] || '');
   let appt: AppointmentInfo | null = null;
   let cancelOpen = false;
   let error = '';
@@ -101,7 +101,7 @@ export function mountCita(root: HTMLElement, cfg: Config) {
     e.preventDefault();
     const f = e.target as HTMLFormElement;
     if (f.matches('[data-lookup]')) {
-      const v = String(new FormData(f).get('code') || '').trim().toUpperCase();
+      const v = normalizeCode(String(new FormData(f).get('code') || ''));
       if (v) location.search = '?codigo=' + encodeURIComponent(v);
     } else if (f.matches('[data-cancel]')) {
       doCancel(String(new FormData(f).get('last4') || '').trim());

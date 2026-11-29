@@ -3,8 +3,8 @@ import type { Business } from '../lib/types';
 interface Props { business: Business; path: string }
 const { path } = Astro.props;
 const links = [
-  { href: '/servicios', label: 'Servicios' },
-  { href: '/equipo', label: 'Equipo' },
+  { href: '/servicios/', label: 'Servicios' },
+  { href: '/equipo/', label: 'Equipo' },
   { href: '/#galeria', label: 'Trabajos' },
   { href: '/#ubicacion', label: 'Ubicación' },
 ];
@@ -17,7 +17,7 @@ const links = [
     </a>
     <nav aria-label="Principal">
       <ul>
-        {links.map((l) => <li><a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a></li>)}
+        {links.map((l) => <li><a href={l.href} aria-current={path.replace(/\/$/, '') === l.href.replace(/\/$/, '') ? 'page' : undefined}>{l.label}</a></li>)}
       </ul>
     </nav>
     <a class="btn btn-oro btn-agendar" href="/agendar">Agendar cita</a>

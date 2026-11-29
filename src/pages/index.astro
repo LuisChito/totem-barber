@@ -10,11 +10,12 @@ import Faq from '../components/Faq.astro';
 import Icon from '../components/Icon.astro';
 import { getBusiness, getServices, getBarbers } from '../lib/api';
 import { buildFaqJsonLd } from '../lib/seo';
-import { FAQ } from '../lib/faq';
+import { buildFaq } from '../lib/faq';
 
 const business = await getBusiness();
 const services = await getServices();
 const barbers = await getBarbers();
+const FAQ = buildFaq(services, business);
 const includes = [
   { t: 'Toalla caliente', d: 'Abre el poro y suaviza la barba antes de la navaja.' },
   { t: 'Vapor de ozono', d: 'Limpia y relaja la piel durante el servicio de barba.' },
@@ -24,7 +25,7 @@ const includes = [
 ---
 <Base
   title="Tótem Barber Studio | Barbería en Mérida, Yucatán"
-  description="Barbería en Mérida: cortes, fade, barba con toalla caliente, faciales y cejas. 5.0 en 18 reseñas. Agenda tu cita en línea en Tótem Barber Studio, Francisco de Montejo."
+  description={`Barbería en Mérida: cortes, fade, barba con toalla caliente, faciales y cejas. ${business.rating.value.toFixed(1)} en ${business.rating.count} reseñas. Agenda tu cita en línea en Tótem Barber Studio, Francisco de Montejo.`}
   path="/"
   jsonLd={[buildFaqJsonLd(FAQ)]}
 >

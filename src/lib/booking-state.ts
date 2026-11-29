@@ -45,7 +45,8 @@ export function init(q: { servicio?: string | null; barbero?: string | null }, s
   return s;
 }
 
-const ORDER: Step[] = ['servicio', 'barbero', 'fecha', 'hora', 'datos'];
+// 'fecha' y 'hora' son la misma pantalla: al regresar se salta 'fecha'.
+const ORDER: Step[] = ['servicio', 'barbero', 'hora', 'datos'];
 
 export function reduce(s: State, e: Event): State {
   const clear = { notice: undefined, fieldError: undefined };
@@ -71,11 +72,13 @@ export function reduce(s: State, e: Event): State {
     case 'ERROR':
       if (e.code === 'slot_taken') return { ...s, step: 'hora', slot: undefined, fieldError: undefined, notice: 'Ese horario acaba de ocuparse, elige otro.' };
       if (e.code === 'invalid_phone') return { ...s, step: 'datos', fieldError: 'phone', notice: 'Revisa tu número de WhatsApp (10 dígitos).' };
+      if (e.code === 'rate_limited') return { ...s, step: 'datos', notice: 'Demasiados intentos desde tu conexión. Espera unos minutos o agenda por WhatsApp.' };
+      if (e.code === 'timeout') return { ...s, step: 'datos', notice: 'No pudimos confirmar tu cita. Antes de reintentar, revisa si ya te llegó el código o escríbenos por WhatsApp.' };
       return { ...s, step: 'datos', notice: 'No pudimos agendar. Revisa tus datos e inténtalo de nuevo.' };
     case 'API_DOWN':
       return { ...s, ...clear, step: 'sin_api' };
     case 'BACK': {
-      const i = ORDER.indexOf(s.step);
+      const i = ORDER.indexOf(s.step === 'fecha' ? 'hora' : s.step);
       return i > 0 ? { ...s, ...clear, step: ORDER[i - 1] } : s;
     }
   }

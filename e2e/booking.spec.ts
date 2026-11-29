@@ -53,3 +53,29 @@ test('sin scroll horizontal en celular', async ({ page }) => {
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
 });
+
+test('respuesta lenta de un día anterior no pisa los horarios del día elegido', async ({ page }) => {
+  let first = true;
+  await page.route('**/api/public/availability**', async (route) => {
+    const date = new URL(route.request().url()).searchParams.get('date')!;
+    const slow = first;
+    first = false;
+    if (slow) await new Promise((r) => setTimeout(r, 1500));
+    await route.fulfill({ json: { date, slots: [{ time: `${date}T${slow ? '11:00' : '15:30'}:00-06:00`, barber_ids: [2] }] } });
+  });
+  await page.goto('/agendar?servicio=corte-de-cabello');
+  await page.getByRole('button', { name: /El primero disponible/ }).click();
+  const days = page.locator('.bk-day:not([disabled])');
+  await days.nth(3).click();
+  await days.nth(4).click();
+  await page.waitForTimeout(2000);
+  await expect(page.locator('.bk-time')).toHaveText(['15:30']);
+});
+
+test('429 al consultar horarios avisa en lugar de decir "sin horarios"', async ({ page }) => {
+  await page.route('**/api/public/availability**', (route) => route.fulfill({ status: 429, json: { error: 'rate_limited' } }));
+  await page.goto('/agendar?servicio=corte-de-cabello');
+  await page.getByRole('button', { name: /El primero disponible/ }).click();
+  await page.locator('.bk-day:not([disabled])').nth(2).click();
+  await expect(page.getByText(/Demasiados intentos/)).toBeVisible();
+});

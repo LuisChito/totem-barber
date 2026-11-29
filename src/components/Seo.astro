@@ -1,8 +1,9 @@
 ---
 interface Props { title: string; description: string; path: string; ogImage?: string; noindex?: boolean; jsonLd?: unknown[] }
 const { title, description, path, ogImage = '/og-image.webp', noindex = false, jsonLd = [] } = Astro.props;
+import { canonicalURL } from '../lib/seo';
 const site = (Astro.site?.toString() || 'https://totembarber.mx/').replace(/\/$/, '');
-const canonical = site + (path === '/' ? '/' : path.replace(/\/$/, ''));
+const canonical = canonicalURL(site, path);
 const og = ogImage.startsWith('http') ? ogImage : site + ogImage;
 ---
 <title>{title}</title>

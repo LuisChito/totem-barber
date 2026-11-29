@@ -1,7 +1,7 @@
 // Isla del flujo /agendar. Renderiza el estado de booking-state.ts y habla con la API pública de Barberout.
 import { init, reduce, nextAvailableDate, type State, type Event } from '../lib/booking-state';
 import { cleanPhone } from '../lib/phone';
-import { price, duration, longDate, hm, todayISO, waLink, DAY_NAMES } from '../lib/format';
+import { price, duration, longDate, hm, todayISO, waLink, DAY_NAMES, icsEscape } from '../lib/format';
 import type { Availability, Barber, Service, AppointmentInfo } from '../lib/types';
 
 interface Config { api: string; phone: string; services: Service[]; barbers: Barber[]; closed: number[]; address: string }
@@ -24,6 +24,9 @@ export function mount(root: HTMLElement, cfg: Config) {
   let slots: Availability['slots'] | null = null;
   let loadingSlots = false;
   let website = ''; // honeypot
+  let slotsSeq = 0; // descarta respuestas de días anteriores que llegan tarde
+  let slotsError = '';
+  const status = root.querySelector<HTMLElement>('#bk-status');
   let lastStep = state.step;
 
   const svc = () => cfg.services.find((s) => s.id === state.serviceId);
@@ -51,20 +54,25 @@ export function mount(root: HTMLElement, cfg: Config) {
 
   async function loadSlots() {
     if (!state.date || !state.serviceId) return;
+    const seq = ++slotsSeq;
+    const date = state.date;
     loadingSlots = true;
     slots = null;
+    slotsError = '';
     render();
-    const qs = new URLSearchParams({ service_id: String(state.serviceId), date: state.date });
+    const qs = new URLSearchParams({ service_id: String(state.serviceId), date });
     if (state.barberId != null) qs.set('barber_id', String(state.barberId));
+    let res: { status: number; data: Availability };
     try {
-      const { status, data } = await api<Availability>('/api/public/availability?' + qs);
-      slots = status === 200 ? data.slots : [];
+      res = await api<Availability>('/api/public/availability?' + qs);
     } catch {
-      send({ type: 'API_DOWN' });
+      if (seq === slotsSeq) send({ type: 'API_DOWN' });
       return;
-    } finally {
-      loadingSlots = false;
     }
+    if (seq !== slotsSeq || state.date !== date) return; // el usuario ya eligió otro día
+    loadingSlots = false;
+    if (res.status === 429) slotsError = 'Demasiados intentos desde tu conexión. Espera unos minutos o agenda por WhatsApp.';
+    slots = res.status === 200 ? res.data.slots : [];
     render();
   }
 
@@ -76,9 +84,10 @@ export function mount(root: HTMLElement, cfg: Config) {
     try {
       const { status, data } = await api<AppointmentInfo & { error?: string }>('/api/public/appointments', { method: 'POST', body: JSON.stringify(body) });
       if (status === 201) send({ type: 'SUCCESS', result: data });
-      else send({ type: 'ERROR', code: data.error || 'unknown' });
-    } catch {
-      send({ type: 'API_DOWN' });
+      else send({ type: 'ERROR', code: status === 429 ? 'rate_limited' : data.error || 'unknown' });
+    } catch (e) {
+      // si se agotó el tiempo la cita pudo crearse: no decir que la agenda no existe
+      send((e as Error).name === 'AbortError' ? { type: 'ERROR', code: 'timeout' } : { type: 'API_DOWN' });
     }
   }
 
@@ -111,7 +120,7 @@ export function mount(root: HTMLElement, cfg: Config) {
   const notice = () => (state.notice ? `<p class="bk-notice" role="alert">${esc(state.notice)}</p>` : '');
 
   function viewServicio() {
-    return `<h2 class="bk-title">¿Qué te vas a hacer?</h2>${notice()}<div class="bk-list">${cfg.services
+    return `<h2 class="bk-title" tabindex="-1">¿Qué te vas a hacer?</h2>${notice()}<div class="bk-list">${cfg.services
       .map((s) => `<button type="button" class="bk-opt" data-svc="${s.id}" aria-pressed="${s.id === state.serviceId}">
         <strong>${esc(s.name)}</strong><span class="bk-price">${price(s.price_cents)}</span><small>${duration(s.duration_min)}</small></button>`)
       .join('')}</div>`;
@@ -119,7 +128,7 @@ export function mount(root: HTMLElement, cfg: Config) {
 
   function viewBarbero() {
     const ok = cfg.barbers.filter((b) => !state.serviceId || b.service_ids.includes(state.serviceId));
-    return `<h2 class="bk-title">¿Con quién?</h2><div class="bk-list">
+    return `<h2 class="bk-title" tabindex="-1">¿Con quién?</h2><div class="bk-list">
       <button type="button" class="bk-opt" data-bar="any" aria-pressed="${state.barberId === null}"><strong>El primero disponible</strong><small>Más horarios para elegir</small></button>
       ${ok.map((b) => `<button type="button" class="bk-opt" data-bar="${b.id}" aria-pressed="${b.id === state.barberId}"><strong>${esc(b.name)}</strong><small>${esc(b.title)}</small></button>`).join('')}
     </div>${back()}`;
@@ -142,6 +151,7 @@ export function mount(root: HTMLElement, cfg: Config) {
   function viewHora() {
     let body = '';
     if (!state.date) body = '<p class="bk-hint">Elige un día para ver los horarios libres.</p>';
+    else if (slotsError) body = '<p class="bk-notice" role="alert">' + esc(slotsError) + '</p><div class="bk-nav"><a class="btn btn-oro" href="' + waLink(cfg.phone, 'Hola Tótem, quiero agendar una cita') + '" target="_blank" rel="noopener">Agendar por WhatsApp</a></div>';
     else if (loadingSlots || slots === null) body = '<p class="bk-spin">Buscando horarios libres…</p>';
     else if (!slots.length) {
       const next = nextAvailableDate(addDays(state.date, 1), cfg.closed);
@@ -151,19 +161,19 @@ export function mount(root: HTMLElement, cfg: Config) {
         .map((s, i) => `<button type="button" class="bk-time" data-slot="${i}">${hm(s.time)}</button>`)
         .join('')}</div>`;
     }
-    return `<h2 class="bk-title">¿Qué día y a qué hora?</h2>${notice()}${viewDias()}${body}${back()}`;
+    return `<h2 class="bk-title" tabindex="-1">¿Qué día y a qué hora?</h2>${notice()}${viewDias()}${body}${back()}`;
   }
 
   function viewDatos() {
     const fe = state.fieldError;
-    return `<h2 class="bk-title">Tus datos</h2>${notice()}
+    return `<h2 class="bk-title" tabindex="-1">Tus datos</h2>${notice()}
     <form class="bk-form" novalidate data-form>
       <div class="bk-field"><label for="bk-name">Nombre</label>
         <input id="bk-name" name="name" autocomplete="name" value="${esc(state.name)}" required ${fe === 'name' ? 'aria-invalid="true"' : ''}></div>
       <div class="bk-field"><label for="bk-phone">WhatsApp</label>
-        <input id="bk-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="999 123 4567" value="${esc(state.phone)}" required aria-describedby="bk-phone-h" ${fe === 'phone' ? 'aria-invalid="true"' : ''}>
+        <input id="bk-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="999 123 4567" value="${esc(state.phone)}" required aria-describedby="bk-phone-h${fe === 'phone' ? ' bk-phone-e' : ''}" ${fe === 'phone' ? 'aria-invalid="true"' : ''}>
         <span class="bk-hint" id="bk-phone-h">Te mandamos la confirmación y un recordatorio.</span>
-        ${fe === 'phone' ? '<span class="bk-err">Escribe 10 dígitos, por ejemplo 999 123 4567.</span>' : ''}</div>
+        ${fe === 'phone' ? '<span class="bk-err" id="bk-phone-e">Escribe 10 dígitos, por ejemplo 999 123 4567.</span>' : ''}</div>
       <div class="bk-field"><label for="bk-notes">Algo que debamos saber (opcional)</label>
         <textarea id="bk-notes" name="notes" rows="2" maxlength="300">${esc(state.notes || '')}</textarea></div>
       <div class="bk-hp" aria-hidden="true"><label>No llenar<input name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -177,13 +187,13 @@ export function mount(root: HTMLElement, cfg: Config) {
     const f = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
     const end = r.ends_at || new Date(new Date(r.starts_at).getTime() + (svc()?.duration_min ?? 60) * 60000).toISOString();
     const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Totem Barber Studio//ES', 'BEGIN:VEVENT', `UID:${r.code}@totembarber`, `DTSTAMP:${f(new Date().toISOString())}`,
-      `DTSTART:${f(r.starts_at)}`, `DTEND:${f(end)}`, `SUMMARY:${r.service} en Tótem Barber Studio`, `LOCATION:${cfg.address}`, `DESCRIPTION:Código ${r.code}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      `DTSTART:${f(r.starts_at)}`, `DTEND:${f(end)}`, `SUMMARY:${icsEscape(r.service + ' en Tótem Barber Studio')}`, `LOCATION:${icsEscape(cfg.address)}`, `DESCRIPTION:${icsEscape('Código ' + r.code)}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     return URL.createObjectURL(new Blob([body], { type: 'text/calendar' }));
   }
 
   function viewListo() {
     const r = state.result!;
-    return `<div class="bk-done"><h2 class="bk-title">¡Listo, ${esc(r.customer_first_name || state.name.split(' ')[0])}! Tu cita quedó agendada.</h2>
+    return `<div class="bk-done"><h2 class="bk-title" tabindex="-1">¡Listo, ${esc(r.customer_first_name || state.name.split(' ')[0])}! Tu cita quedó agendada.</h2>
       <p class="bk-hint">Tu código</p><p class="bk-code">${esc(r.code)}</p>
       <p>${esc(r.service)} con ${esc(r.barber)} · ${esc(longDate(r.starts_at))} a las ${hm(r.starts_at)} h</p>
       <p class="bk-hint">Te enviaremos un recordatorio por WhatsApp. Guarda tu código para consultar o cancelar.</p>
@@ -194,7 +204,7 @@ export function mount(root: HTMLElement, cfg: Config) {
   function viewSinApi() {
     const s = svc();
     const text = `Hola Tótem, quiero agendar${s ? ' ' + s.name : ''}${state.date ? ' el ' + longDate(state.date + 'T12:00:00-06:00') : ''}.`;
-    return `<h2 class="bk-title">Agenda en línea no disponible por ahora</h2>
+    return `<h2 class="bk-title" tabindex="-1">Agenda en línea no disponible por ahora</h2>
       <p class="lead">Escríbenos y te apartamos tu lugar en minutos.</p>
       <div class="bk-nav"><a class="btn btn-oro" href="${waLink(cfg.phone, text)}" target="_blank" rel="noopener">Agendar por WhatsApp</a>
       <a class="btn" href="tel:${esc(cfg.phone)}">Llamar</a></div>`;
@@ -210,10 +220,15 @@ export function mount(root: HTMLElement, cfg: Config) {
     const changed = lastStep !== state.step;
     lastStep = state.step;
     panel.innerHTML = views[state.step]();
-    if (state.step === 'datos') {
+    if (state.step === 'datos' && (changed || state.fieldError)) {
       const sel = state.fieldError === 'phone' ? '#bk-phone' : state.fieldError === 'privacy' ? 'input[name=privacy]' : '#bk-name';
       panel.querySelector<HTMLInputElement>(sel)?.focus();
+    } else if (changed) {
+      panel.querySelector<HTMLElement>('.bk-title')?.focus({ preventScroll: true });
+    } else if (state.date) {
+      panel.querySelector<HTMLElement>('.bk-day[data-day="' + state.date + '"]')?.focus({ preventScroll: true });
     }
+    if (changed && status) status.textContent = (panel.querySelector('.bk-title')?.textContent || '').trim();
     if (changed && panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 

@@ -87,3 +87,28 @@ describe('empty day', () => {
     expect(nextAvailableDate('2026-12-31', [4])).toBe('2027-01-01'); // 31 dic es jueves
   });
 });
+
+describe('review fixes', () => {
+  it('BACK desde hora va directo a barbero (fecha y hora son la misma pantalla)', () => {
+    let s: State = { ...init({}, services, barbers), step: 'hora', serviceId: 1, barberId: 2, date: 'd', name: '', phone: '' };
+    s = reduce(s, { type: 'BACK' });
+    expect(s.step).toBe('barbero');
+    s = { ...s, step: 'fecha' };
+    expect(reduce(s, { type: 'BACK' }).step).toBe('barbero');
+  });
+
+  it('rate_limited da un mensaje claro y conserva datos', () => {
+    let s: State = { ...init({}, services, barbers), step: 'enviando', name: 'Juan', phone: '9991234567' };
+    s = reduce(s, { type: 'ERROR', code: 'rate_limited' });
+    expect(s.step).toBe('datos');
+    expect(s.notice).toMatch(/Demasiados intentos/);
+    expect(s.name).toBe('Juan');
+  });
+
+  it('timeout al confirmar no dice que la agenda no existe', () => {
+    let s: State = { ...init({}, services, barbers), step: 'enviando', name: 'Juan', phone: '9991234567' };
+    s = reduce(s, { type: 'ERROR', code: 'timeout' });
+    expect(s.step).toBe('datos');
+    expect(s.notice).toMatch(/No pudimos confirmar/);
+  });
+});

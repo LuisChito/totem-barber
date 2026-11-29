@@ -20,7 +20,8 @@ const config = { api: apiBase(), phone: business.phone, services, barbers, close
         <h1>Agenda tu cita</h1>
         <p class="lead">Cuatro pasos y listo. Te confirmamos al momento.</p>
       </div>
-      <div class="booking" id="booking" aria-live="polite">
+      <div class="booking" id="booking">
+        <p class="sr-only" id="bk-status" aria-live="polite"></p>
         <ol class="steps" id="steps" aria-label="Pasos">
           <li data-s="servicio">Servicio</li><li data-s="barbero">Barbero</li><li data-s="hora">Día y hora</li><li data-s="datos">Tus datos</li>
         </ol>
