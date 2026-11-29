@@ -2,14 +2,15 @@
 // El tótem de servicios: bloques apilados como el glifo del logo. El elemento memorable del sitio.
 import type { Service } from '../lib/types';
 import { price, duration } from '../lib/format';
-interface Props { services: Service[]; detailed?: boolean }
-const { services, detailed = false } = Astro.props;
+interface Props { services: Service[]; detailed?: boolean; headingLevel?: 'h2' | 'h3' }
+const { services, detailed = false, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
 ---
 <ol class="totem" aria-label="Servicios y precios">
   {services.map((s, i) => (
     <li class:list={['block', { featured: s.slug === 'totem-plus' }]} style={`--i:${i}`}>
       <div class="block-main">
-        <h3>{s.name}</h3>
+        <H class="svc-name">{s.name}</H>
         {(detailed || s.slug === 'totem-plus') && <p class="desc">{s.description}</p>}
       </div>
       <div class="block-meta">
@@ -35,7 +36,7 @@ const { services, detailed = false } = Astro.props;
   .block:first-child { border-top-left-radius: 14px; border-top-right-radius: 14px; }
   .block:last-child { border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; }
   .featured { background: linear-gradient(90deg, #3a301a 0%, var(--concreto-2) 60%); border-color: #6b5a2c; border-left-color: var(--oro-claro); }
-  h3 { font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem); }
+  .svc-name { font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem); }
   .desc { color: var(--piedra); font-size: var(--t-sm); margin-top: 6px; max-width: 62ch; }
   .block-meta { display: grid; justify-items: end; gap: 2px; }
   .price { font-family: var(--f-display); font-size: 1.9rem; font-weight: 600; color: var(--oro-claro); line-height: 1; font-variant-numeric: lining-nums; }
