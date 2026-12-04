@@ -51,29 +51,28 @@ const cols = columns.map((c) => ({ ...c, items: c.photos.map((n) => ({ ...PHOTOS
 </script>
 
 <style>
-  .hero { position: relative; min-height: 100svh; overflow: hidden; isolation: isolate; background: var(--carbon); display: grid; }
-  /* columnas: a la derecha en escritorio, detrás del texto (oscurecidas) en celular */
-  .cols { position: absolute; z-index: -1; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 8px; }
-  .cols::after { content: ''; position: absolute; inset: 0; background: rgba(13, 12, 11, .62); }
+  .hero { position: relative; overflow: hidden; isolation: isolate; background: var(--carbon); display: grid; }
+  /* celular: el texto primero y las columnas debajo, como su propia franja; escritorio: a la derecha */
+  .cols { position: relative; order: 2; height: 440px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 8px; }
   .hero-col { overflow: hidden; position: relative; }
   .track { will-change: transform; }
   /* margen en cada foto (no gap) para que la mitad del carril sea exacta y el bucle no salte */
   .track img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; margin-bottom: 8px; filter: contrast(1.1) saturate(1.05) sepia(.1); }
   .track img.framed { outline: 6px solid var(--oro); outline-offset: -6px; }
-  .hero-body { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding-top: 120px; padding-bottom: 120px; }
+  .hero-body { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; padding-top: 96px; padding-bottom: 28px; }
   h1 { display: grid; line-height: .82; }
   .name { font-size: clamp(5.5rem, 27vw, 13rem); letter-spacing: -0.015em; }
   .kind { font-size: clamp(2.6rem, 13vw, 5.4rem); color: var(--oro-claro); line-height: .95; white-space: nowrap; }
-  .bottom { display: grid; gap: 22px; max-width: 44ch; }
+  .bottom { display: grid; gap: 18px; max-width: 44ch; }
   .lead { font-size: var(--t-md); font-weight: 500; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; }
   .stars span[aria-hidden] { display: inline-flex; gap: 4px; color: var(--oro-claro); }
   .stars :global(svg) { fill: currentColor; }
   @media (min-width: 900px) {
+    .hero { min-height: 100svh; }
     /* alineadas al mismo contenedor centrado que el texto */
-    .cols { left: auto; right: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter))); top: 80px;
+    .cols { position: absolute; z-index: -1; height: auto; bottom: 0; left: auto; right: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter))); top: 80px;
       width: calc((min(100%, var(--max)) - 2 * var(--gutter)) * .54); padding: 0; gap: 12px; }
-    .cols::after { display: none; }
     .track img { margin-bottom: 12px; }
     .hero-body { padding-top: 150px; padding-bottom: 56px; }
     .hero-body > * { max-width: 42%; }

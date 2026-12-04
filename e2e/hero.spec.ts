@@ -69,3 +69,19 @@ for (const width of [1440, 1920, 2560]) {
     });
   });
 }
+
+for (const vp of [{ width: 360, height: 800 }, { width: 390, height: 844 }]) {
+  test.describe(`celular ${vp.width}x${vp.height}`, () => {
+    test.use({ viewport: vp });
+    test('las fotos van debajo del texto, no detrás, y se asoman en la primera pantalla', async ({ page }) => {
+      await page.goto('/');
+      const r = await page.evaluate(() => {
+        const cols = document.querySelector('[data-hero] .cols')!.getBoundingClientRect();
+        const body = document.querySelector('[data-hero] .hero-body')!.getBoundingClientRect();
+        return { colsTop: cols.top, bodyBottom: body.bottom, vh: innerHeight };
+      });
+      expect(r.colsTop).toBeGreaterThanOrEqual(r.bodyBottom - 1);
+      expect(r.colsTop).toBeLessThan(r.vh - 120);
+    });
+  });
+}
