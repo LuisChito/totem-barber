@@ -24,11 +24,23 @@ const links = [
     <a class="btn btn-oro btn-agendar" href="/agendar">Agendar cita</a>
   </div>
 </header>
+{home && (
+  <script is:inline>
+    (function () {
+      var h = document.querySelector('.site-header.over-hero');
+      if (!h) return;
+      var set = function () { h.classList.toggle('at-top', window.scrollY < 40); };
+      set();
+      window.addEventListener('scroll', set, { passive: true });
+    })();
+  </script>
+)}
 
 <style>
   .site-header { position: sticky; top: 0; z-index: 40; background: var(--carbon); }
-  /* en el inicio la barra flota sobre la galería de la portada */
-  .site-header.over-hero { position: absolute; left: 0; right: 0; background: transparent; }
+  /* en el inicio la barra flota sobre la galería y se queda fija al bajar; transparente solo arriba del todo */
+  .site-header.over-hero { margin-bottom: -72px; transition: background-color .25s var(--ease); }
+  .site-header.over-hero.at-top { background: transparent; }
   .bar { display: flex; align-items: center; gap: 24px; min-height: 72px; }
   .brand { display: flex; align-items: center; gap: 12px; color: var(--hueso); text-decoration: none; font-family: var(--f-titulo); font-size: 1.6rem; text-transform: uppercase; letter-spacing: .02em; min-height: 44px; }
   .brand img { width: 36px; height: 36px; border-radius: 50%; }

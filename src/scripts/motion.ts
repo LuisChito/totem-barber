@@ -9,7 +9,8 @@ export function initMotion(): void {
     gsap.registerPlugin(ScrollTrigger);
     gsap.utils.toArray<HTMLElement>('[data-reveal-group]').forEach((group) => {
       const items = group.querySelectorAll<HTMLElement>('[data-reveal]');
-      if (!items.length) return;
+      // lo que ya se ve al cargar no se anima: evita que el contenido parpadee y no retrasa el LCP
+      if (!items.length || group.getBoundingClientRect().top < window.innerHeight) return;
       gsap.from(items, {
         y: 24, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.075,
         scrollTrigger: { trigger: group, start: 'top 85%', once: true },

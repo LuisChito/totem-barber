@@ -22,6 +22,7 @@ export function startSlideshow(root: HTMLElement, opts: { hold?: number; fade?: 
     tl.fromTo(slide, { scale: 1.02 }, { scale: 1.1, duration: hold + fade, ease: 'none' }, '<');
     tl.to(bar, { p: 1, duration: hold, ease: 'none', onUpdate: () => setBar(i, bar.p) }, '<');
     tl.to(slide, { opacity: 0, duration: fade, ease: 'power2.inOut' }, '>');
+    tl.set(next, { scale: 1.02 }, '<'); // la siguiente entra desde su zoom inicial (sin salto al repetir)
     tl.to(next, { opacity: 1, duration: fade, ease: 'power2.inOut' }, '<');
   });
 
