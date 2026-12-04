@@ -4,10 +4,10 @@ interface Props { barber: Barber; headingLevel?: 'h2' | 'h3' }
 const { barber: b, headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
 ---
-<article class="barber">
+<article class="barber" data-reveal>
   {b.photo_url
     ? <img class="photo" src={b.photo_url} alt={`${b.name}, ${b.title} en Tótem Barber Studio`} width="320" height="400" loading="lazy" decoding="async" />
-    : <div class="photo mono" aria-hidden="true"><span>{b.name.charAt(0)}</span></div>}
+    : <div class="photo block" aria-hidden="true"><span>{b.name}</span></div>}
   <div class="body">
     <H class="name">{b.name}</H>
     <p class="title">{b.title}</p>
@@ -17,14 +17,14 @@ const H = headingLevel;
 </article>
 
 <style>
-  .barber { display: grid; grid-template-rows: auto 1fr; background: var(--concreto); border: 1px solid var(--linea); border-radius: 14px; overflow: hidden; }
+  .barber { display: grid; grid-template-rows: auto 1fr; gap: 20px; }
   .photo { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
-  .mono { aspect-ratio: 16 / 9; display: grid; place-items: center; background:
-      radial-gradient(circle at 50% 40%, #2c2619 0%, #1b1916 70%); border-bottom: 1px solid var(--linea); }
-  .mono span { font-family: var(--f-display); font-size: 7rem; color: var(--oro); line-height: 1; }
-  .body { display: grid; gap: 8px; padding: 20px; align-content: start; }
-  .name { font-size: 1.8rem; }
-  .title { color: var(--oro-claro); font-weight: 600; font-size: var(--t-sm); }
-  .bio { color: var(--piedra); font-size: var(--t-sm); margin-bottom: 8px; }
+  /* sin retrato todavía: bloque sólido con el nombre, nunca la foto de otra persona */
+  .block { display: grid; place-items: end start; background: #3b1410; padding: 20px; overflow: hidden; }
+  .block span { font-family: var(--f-titulo); text-transform: uppercase; font-size: clamp(4rem, 9vw, 7.5rem); line-height: .8; color: var(--oro); }
+  .body { display: grid; gap: 10px; align-content: start; }
+  .name { font-size: clamp(2rem, 1.4rem + 2vw, 3rem); }
+  .title { color: var(--oro-claro); font-weight: 700; }
+  .bio { margin-bottom: 8px; max-width: 42ch; }
   .btn { justify-self: start; }
 </style>

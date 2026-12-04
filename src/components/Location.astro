@@ -6,10 +6,10 @@ interface Props { business: Business }
 const { business: b } = Astro.props;
 const order = [1, 2, 3, 4, 5, 6, 0];
 ---
-<section class="section" id="ubicacion" aria-labelledby="ubicacion-title">
+<section class="section" id="ubicacion" aria-labelledby="ubicacion-title" data-reveal-group>
   <div class="wrap grid">
     <div class="info">
-      <h2 id="ubicacion-title">Dónde estamos</h2>
+      <h2 id="ubicacion-title" data-reveal>Dónde estamos</h2>
       <p class="addr"><Icon name="pin" /> <span>{b.address}<br />{b.city}</span></p>
       <div class="actions">
         <a class="btn btn-oro" href={b.maps_url} target="_blank" rel="noopener"><Icon name="pin" /> Cómo llegar</a>
@@ -17,7 +17,7 @@ const order = [1, 2, 3, 4, 5, 6, 0];
         <a class="btn" href={waLink(b.phone, 'Hola Tótem, tengo una pregunta')} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a>
       </div>
     </div>
-    <div class="hours-card">
+    <div class="hours-card" data-reveal>
       <h3>Horario</h3>
       <table>
         <caption class="sr-only">Horario de atención</caption>
@@ -53,17 +53,18 @@ const order = [1, 2, 3, 4, 5, 6, 0];
 </script>
 
 <style>
-  .grid { display: grid; gap: 32px; }
-  @media (min-width: 900px) { .grid { grid-template-columns: 1fr 380px; align-items: start; } }
-  .info { display: grid; gap: 20px; }
-  .addr { display: flex; gap: 10px; font-size: var(--t-md); }
-  .addr :global(svg) { color: var(--oro); flex: none; margin-top: 4px; }
+  .grid { display: grid; gap: clamp(40px, 6vw, 80px); }
+  @media (min-width: 900px) { .grid { grid-template-columns: 1fr 420px; align-items: start; } }
+  .info { display: grid; gap: 24px; }
+  .addr { display: flex; gap: 12px; font-size: var(--t-lg); font-weight: 600; line-height: 1.25; }
+  .addr :global(svg) { color: var(--oro); flex: none; margin-top: 6px; }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; }
-  .hours-card { background: var(--concreto); border: 1px solid var(--linea); border-radius: 14px; padding: 22px; display: grid; gap: 12px; }
+  .hours-card { background: var(--carbon-2); padding: clamp(24px, 3vw, 36px); display: grid; gap: 16px; }
+  .hours-card h3 { color: var(--oro-claro); }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  th, td { padding: 9px 0; border-bottom: 1px solid var(--linea); text-align: left; font-weight: 400; }
+  th, td { padding: 10px 0; box-shadow: inset 0 -1px 0 var(--campo); text-align: left; font-weight: 400; }
   td { text-align: right; }
-  tr:last-child th, tr:last-child td { border-bottom: 0; }
-  :global(tr.is-today) th, :global(tr.is-today) td { color: var(--oro-claro); font-weight: 600; }
-  .today { color: var(--piedra); font-size: var(--t-sm); min-height: 1.4em; }
+  tr:last-child th, tr:last-child td { box-shadow: none; }
+  :global(tr.is-today) th, :global(tr.is-today) td { color: var(--oro-claro); font-weight: 700; }
+  .today { color: var(--gris); min-height: 1.4em; font-weight: 600; }
 </style>

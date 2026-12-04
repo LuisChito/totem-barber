@@ -52,12 +52,12 @@ const slides = HERO_SLIDES.map((name) => ({ ...PHOTOS[name], img: responsive('in
   .rating { font-weight: 600; font-size: var(--t-md); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .rating b { font-family: var(--f-titulo); font-weight: 400; font-size: 1.6rem; color: var(--oro-claro); }
   .stars { color: var(--oro); letter-spacing: 2px; }
-  h1 { font-size: clamp(3.4rem, 13.5vw, 12.5rem); line-height: .84; display: grid; }
+  h1 { font-size: clamp(3.4rem, 13.5vw, 12.5rem); line-height: .9; display: grid; }
   .gold { color: var(--oro-claro); }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; }
   .meta { position: absolute; right: var(--gutter); bottom: 32px; display: grid; justify-items: end; gap: 12px; color: var(--hueso); font-weight: 600; font-size: var(--t-sm); }
   .bars { display: flex; gap: 6px; }
   .bars i { display: block; width: 36px; height: 3px; background: rgba(241, 235, 223, .3); position: relative; overflow: hidden; }
   .bars i::after { content: ''; position: absolute; inset: 0; background: var(--oro-claro); transform: scaleX(var(--p, 0)); transform-origin: left; }
-  @media (max-width: 899px) { .meta { left: var(--gutter); right: auto; bottom: 88px; justify-items: start; } .cap { display: none; } }
+  @media (max-width: 899px) { .hero-body { padding-bottom: 150px; } .meta { left: var(--gutter); right: auto; bottom: 104px; justify-items: start; } .cap { display: none; } }
 </style>

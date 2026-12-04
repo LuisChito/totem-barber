@@ -73,3 +73,28 @@ describe('inicio: precios y trabajos', () => {
     expect((s.match(IG_ALL) || []).length).toBeGreaterThanOrEqual(3);
   });
 });
+
+describe('inicio: equipo, reseñas y cierre', () => {
+  const html = page();
+
+  it('equipo sobre tinto, con un enlace para agendar con cada barbero', () => {
+    const s = section(html, 'equipo');
+    expect(s).toMatch(/^<section\b[^>]*class="[^"]*\bon-tinto\b/);
+    expect(text(s)).toMatch(/Elige a tu barbero/i);
+    expect((s.match(/href="\/agendar\?barbero=/g) || []).length).toBe(3);
+  });
+
+  it('reseñas: 5.0 grande, 18 reseñas de clientes que agendaron en línea, presentadas como resumen', () => {
+    const s = section(html, 'resenas');
+    expect(text(s)).toContain('5.0');
+    expect(text(s)).toMatch(/18 reseñas de clientes que agendaron en línea/);
+    expect(text(s)).toMatch(/Resumen de la reseña de/);
+  });
+
+  it('cierre en oro con "Tu silla te espera en Montejo" y botón a agendar', () => {
+    const s = section(html, 'cierre');
+    expect(s).toMatch(/^<section\b[^>]*class="[^"]*\bon-oro\b/);
+    expect(text(s)).toMatch(/Tu silla te espera en Montejo/i);
+    expect(s).toMatch(/href="\/agendar"/);
+  });
+});

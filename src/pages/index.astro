@@ -7,7 +7,6 @@ import Gallery from '../components/Gallery.astro';
 import Reviews from '../components/Reviews.astro';
 import Location from '../components/Location.astro';
 import Faq from '../components/Faq.astro';
-import Icon from '../components/Icon.astro';
 import { getBusiness, getServices, getBarbers } from '../lib/api';
 import { buildFaqJsonLd } from '../lib/seo';
 import { buildFaq } from '../lib/faq';
@@ -46,11 +45,11 @@ const visita = responsive('instagram', 'toalla-vapor');
 
   <Gallery instagram={business.instagram} />
 
-  <section class="section" id="equipo" aria-labelledby="equipo-title">
+  <section class="section on-tinto" id="equipo" aria-labelledby="equipo-title" data-reveal-group>
     <div class="wrap">
-      <div class="section-head">
-        <h2 id="equipo-title">El equipo</h2>
-        <p class="lead">Barberos con años de oficio en fade, tijera, grecas y diseño. Elige con quién quieres tu corte.</p>
+      <div class="equipo-head">
+        <h2 id="equipo-title" class="equipo-title" data-reveal>Elige a tu barbero</h2>
+        <p class="lead" data-reveal>Fade, tijera, grecas y barba a navaja. Agenda con quien prefieras o con el primero disponible.</p>
       </div>
       <div class="team">{barbers.map((b) => <BarberCard barber={b} />)}</div>
     </div>
@@ -60,17 +59,17 @@ const visita = responsive('instagram', 'toalla-vapor');
   <Location business={business} />
   <Faq items={FAQ} />
 
-  <section class="section final" aria-labelledby="final-title">
-    <div class="wrap final-body">
-      <h2 id="final-title">Tu próximo corte, a un minuto de distancia.</h2>
-      <p class="lead">Elige servicio, barbero y horario. Te confirmamos al momento y te recordamos por WhatsApp.</p>
-      <a class="btn btn-oro" href="/agendar"><Icon name="calendar" /> Agendar cita</a>
+  <section class="section on-oro cierre" id="cierre" aria-labelledby="cierre-title" data-reveal-group>
+    <div class="wrap cierre-body">
+      <h2 id="cierre-title" data-reveal>Tu silla te espera en Montejo</h2>
+      <p class="lead" data-reveal>Elige servicio, barbero y horario. Te confirmamos al momento y te recordamos por WhatsApp.</p>
+      <a class="btn btn-carbon" href="/agendar" data-reveal>Agenda tu corte</a>
     </div>
   </section>
 </Base>
 
 <style>
-  .precios-title { font-size: clamp(3rem, 1rem + 8vw, 8.5rem); line-height: .86; max-width: 11ch; margin-bottom: clamp(24px, 4vw, 48px); }
+  .precios-title { font-size: clamp(3rem, 1rem + 7vw, 8rem); line-height: .92; max-width: 15ch; text-wrap: balance; margin-bottom: clamp(24px, 4vw, 48px); }
   .visita { display: grid; gap: clamp(24px, 4vw, 56px); margin-top: clamp(56px, 8vw, 112px); align-items: center; }
   @media (min-width: 900px) { .visita { grid-template-columns: 5fr 6fr; } }
   .visita img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: contrast(1.1) saturate(1.05) sepia(.1); }
@@ -78,9 +77,12 @@ const visita = responsive('instagram', 'toalla-vapor');
   .visita-text h3 { font-size: clamp(2.4rem, 1.2rem + 4vw, 4.5rem); }
   .visita-text p { font-size: var(--t-md); font-weight: 500; max-width: 46ch; }
   .visita-link { font-weight: 700; text-decoration-thickness: 2px; min-height: 44px; display: inline-flex; align-items: center; }
-  .team { display: grid; gap: 16px; }
+  .equipo-head { display: grid; gap: 16px; margin-bottom: clamp(40px, 6vw, 80px); }
+  @media (min-width: 900px) { .equipo-head { grid-template-columns: 7fr 4fr; align-items: end; } }
+  .equipo-title { color: var(--oro-claro); font-size: clamp(3rem, 1rem + 8vw, 8.5rem); line-height: .92; }
+  .team { display: grid; gap: clamp(40px, 5vw, 32px); }
   @media (min-width: 720px) { .team { grid-template-columns: repeat(3, 1fr); } }
-  .final { text-align: left; }
-  .final-body { display: grid; gap: 16px; justify-items: start; border-top: 1px solid var(--linea); padding-top: clamp(40px, 7vw, 72px); }
-  .final h2 { font-size: var(--t-xl); max-width: 22ch; }
+  .cierre-body { display: grid; gap: 24px; justify-items: start; }
+  .cierre h2 { font-size: clamp(3rem, 1rem + 7vw, 8.5rem); line-height: .92; max-width: 17ch; text-wrap: balance; }
+  .cierre .lead { font-weight: 600; }
 </style>

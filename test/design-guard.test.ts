@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 const MIGRATED = ['src/styles/global.css', 'src/layouts/Base.astro', 'src/scripts/motion.ts',
   'src/components/Header.astro', 'src/components/Footer.astro', 'src/components/CtaBar.astro',
   'src/components/Hero.astro', 'src/scripts/hero-slideshow.ts',
-  'src/components/ServiceTotem.astro', 'src/components/Gallery.astro'];
+  'src/components/ServiceTotem.astro', 'src/components/Gallery.astro',
+  'src/components/BarberCard.astro', 'src/components/Reviews.astro', 'src/components/Location.astro', 'src/components/Faq.astro', 'src/pages/index.astro'];
 
 const BANNED: [RegExp, string][] = [
   [/Cormorant|Montserrat/, 'tipografía vieja'],
