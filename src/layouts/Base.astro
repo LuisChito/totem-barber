@@ -33,5 +33,9 @@ const ld = [buildBarberShopJsonLd(business, services, site), ...jsonLd];
     </main>
     <Footer business={business} />
     {!hideCta && <CtaBar business={business} />}
+    <script>
+      import { initMotion } from '../scripts/motion';
+      initMotion();
+    </script>
   </body>
 </html>
