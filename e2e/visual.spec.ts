@@ -33,3 +33,23 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     });
   });
 }
+
+for (const width of [360, 768, 1440, 1920]) {
+  test.describe(`pie a ${width}px`, () => {
+    test.use({ viewport: { width, height: 900 } });
+    test('el "TÓTEM" gigante no se encima ni se sale', async ({ page }) => {
+      await page.goto('/');
+      const r = await page.evaluate(() => {
+        const g = document.querySelector('.site-footer .giant')!;
+        const range = document.createRange();
+        range.selectNodeContents(g);
+        const t = range.getBoundingClientRect();
+        const grid = document.querySelector('.site-footer .grid')!.getBoundingClientRect();
+        return { top: t.top, gridBottom: grid.bottom, left: t.left, right: t.right, vw: innerWidth };
+      });
+      expect(r.top).toBeGreaterThanOrEqual(r.gridBottom);
+      expect(r.left).toBeGreaterThanOrEqual(0);
+      expect(r.right).toBeLessThanOrEqual(r.vw);
+    });
+  });
+}
