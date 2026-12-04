@@ -70,7 +70,9 @@ const cols = columns.map((c) => ({ ...c, items: c.photos.map((n) => ({ ...PHOTOS
   .stars span[aria-hidden] { display: inline-flex; gap: 4px; color: var(--oro-claro); }
   .stars :global(svg) { fill: currentColor; }
   @media (min-width: 900px) {
-    .cols { left: auto; right: var(--gutter); top: 80px; width: 52%; padding: 0; gap: 12px; }
+    /* alineadas al mismo contenedor centrado que el texto */
+    .cols { left: auto; right: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter))); top: 80px;
+      width: calc((min(100%, var(--max)) - 2 * var(--gutter)) * .54); padding: 0; gap: 12px; }
     .cols::after { display: none; }
     .track img { margin-bottom: 12px; }
     .hero-body { padding-top: 150px; padding-bottom: 56px; }

@@ -50,3 +50,22 @@ for (const vp of [{ width: 360, height: 800 }, { width: 412, height: 915 }, { wi
     });
   });
 }
+
+for (const width of [1440, 1920, 2560]) {
+  test.describe(`portada centrada a ${width}px`, () => {
+    test.use({ viewport: { width, height: 1000 } });
+    test('las columnas terminan donde termina el contenedor del texto', async ({ page }) => {
+      await page.goto('/');
+      const r = await page.evaluate(() => {
+        const wrap = document.querySelector('[data-hero] .hero-body')!;
+        const cs = getComputedStyle(wrap);
+        const wb = wrap.getBoundingClientRect();
+        const cols = document.querySelector('[data-hero] .cols')!.getBoundingClientRect();
+        return { wrapRight: wb.right - parseFloat(cs.paddingRight), wrapLeft: wb.left + parseFloat(cs.paddingLeft), colsRight: cols.right, vw: innerWidth };
+      });
+      expect(Math.abs(r.colsRight - r.wrapRight)).toBeLessThanOrEqual(2);
+      // márgenes iguales a ambos lados
+      expect(Math.abs(r.wrapLeft - (r.vw - r.colsRight))).toBeLessThanOrEqual(2);
+    });
+  });
+}
