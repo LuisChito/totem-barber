@@ -1,4 +1,4 @@
-// Columnas de la portada: cada [data-hero-track] tiene su lista de fotos dos veces; moverlo exactamente 50%
+// Columnas de la portada: cada [data-hero-track] repite su lista `data-copies` veces; moverlo exactamente una copia
 // y repetir da un bucle sin salto. Con "reducir movimiento" o sin JS se quedan quietas.
 import { gsap } from 'gsap';
 
@@ -10,7 +10,8 @@ export function startColumns(root: HTMLElement): () => void {
     tweens = tracks.map((t) => {
       const up = t.dataset.dir !== 'down';
       const duration = Number(t.dataset.speed) || 44;
-      return gsap.fromTo(t, { yPercent: up ? 0 : -50 }, { yPercent: up ? -50 : 0, duration, ease: 'none', repeat: -1 });
+      const step = -100 / (Number(t.dataset.copies) || 2);
+      return gsap.fromTo(t, { yPercent: up ? 0 : step }, { yPercent: up ? step : 0, duration, ease: 'none', repeat: -1 });
     });
     return () => { tweens = []; };
   });

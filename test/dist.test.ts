@@ -28,6 +28,11 @@ describe('portada (tótem de fotos)', () => {
     expect(html).not.toMatch(/hero-slide/);
   });
 
+  it('las columnas son decorativas: ocultas a lectores de pantalla', () => {
+    expect(hero).toMatch(/class="cols"[^>]*aria-hidden="true"|aria-hidden="true"[^>]*class="cols"/);
+    for (const img of hero.match(/<img[^>]*>/g) || []) expect(img).toMatch(/alt=""/);
+  });
+
   it('el titular dice el nombre: "Tótem Barber Studio"', () => {
     const h1 = html.match(/<h1\b[\s\S]*?<\/h1>/)?.[0] ?? '';
     expect(text(h1)).toMatch(/Tótem/);

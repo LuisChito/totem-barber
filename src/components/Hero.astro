@@ -12,16 +12,17 @@ const columns: { dir: 'up' | 'down'; speed: number; photos: PhotoName[] }[] = [
   { dir: 'down', speed: 52, photos: ['textura-fade', 'mascarilla-negra', 'fade-rizos', 'barbero-en-silla', 'equipo-fachada'] },
   { dir: 'up', speed: 40, photos: ['low-fade-humo', 'espejo-corte', 'fade-alto-barba', 'cliente-sillon', 'rizos-fade-bajo'] },
 ];
+const COPIES = 3; // tres copias: el carril cubre la columna aun en celulares altos
 const cols = columns.map((c) => ({ ...c, items: c.photos.map((n) => ({ ...PHOTOS[n], img: responsive('instagram', n) })) }));
 ---
 <section class="hero" data-hero aria-labelledby="hero-title">
-  <div class="cols">
+  <div class="cols" aria-hidden="true">
     {cols.map((c, ci) => (
       <div class="hero-col">
-        <div class="track" data-hero-track data-dir={c.dir} data-speed={c.speed}>
-          {[0, 1].map((copy) => c.items.map((p, i) => (
+        <div class="track" data-hero-track data-dir={c.dir} data-speed={c.speed} data-copies={COPIES}>
+          {Array.from({ length: COPIES }, (_, copy) => copy).map((copy) => c.items.map((p, i) => (
             <img src={p.img.src} srcset={p.img.srcset} sizes="(min-width: 900px) 17vw, 34vw" width={p.img.width} height={p.img.height}
-              alt={copy === 0 ? p.alt : ''} aria-hidden={copy === 0 ? undefined : 'true'}
+              alt=""
               class:list={{ framed: ci === 1 && i % 3 === 1 }}
               fetchpriority={copy === 0 && ci === 0 && i === 0 ? 'high' : undefined}
               loading={copy === 0 && i === 0 ? undefined : 'lazy'} decoding="async" />
@@ -62,7 +63,7 @@ const cols = columns.map((c) => ({ ...c, items: c.photos.map((n) => ({ ...PHOTOS
   .hero-body { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding-top: 120px; padding-bottom: 120px; }
   h1 { display: grid; line-height: .82; }
   .name { font-size: clamp(5.5rem, 27vw, 13rem); letter-spacing: -0.015em; }
-  .kind { font-size: clamp(2.6rem, 13vw, 6.2rem); color: var(--oro-claro); line-height: .95; }
+  .kind { font-size: clamp(2.6rem, 13vw, 5.4rem); color: var(--oro-claro); line-height: .95; white-space: nowrap; }
   .bottom { display: grid; gap: 22px; max-width: 44ch; }
   .lead { font-size: var(--t-md); font-weight: 500; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -75,6 +76,6 @@ const cols = columns.map((c) => ({ ...c, items: c.photos.map((n) => ({ ...PHOTOS
     .hero-body { padding-top: 150px; padding-bottom: 56px; }
     .hero-body > * { max-width: 42%; }
     .name { font-size: clamp(6rem, 11.5vw, 13rem); }
-    .kind { font-size: clamp(2.6rem, 5.4vw, 6.2rem); }
+    .kind { font-size: clamp(2.6rem, 5.4vw, 5.4rem); }
   }
 </style>

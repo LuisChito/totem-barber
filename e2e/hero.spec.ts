@@ -30,3 +30,23 @@ test.describe('portada: columnas de fotos', () => {
     });
   });
 });
+
+for (const vp of [{ width: 360, height: 800 }, { width: 412, height: 915 }, { width: 1920, height: 1080 }]) {
+  test.describe(`columnas a ${vp.width}x${vp.height}`, () => {
+    test.use({ viewport: vp });
+    test('el carril alcanza para cubrir la columna durante todo el bucle', async ({ page }) => {
+      await page.goto('/');
+      const r = await page.locator('.hero-col').evaluateAll((cols) => cols.map((c) => {
+        const t = c.querySelector<HTMLElement>('[data-hero-track]')!;
+        const copies = Number(t.dataset.copies || 2);
+        return { col: c.getBoundingClientRect().height, rest: t.scrollHeight - t.scrollHeight / copies };
+      }));
+      for (const x of r) expect(x.rest).toBeGreaterThanOrEqual(x.col);
+    });
+    test('el titular cabe en dos líneas', async ({ page }) => {
+      await page.goto('/');
+      const lines = await page.locator('h1').evaluate((h) => Array.from(h.querySelectorAll('span')).map((s) => Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight))));
+      expect(lines).toEqual([1, 1]);
+    });
+  });
+}
