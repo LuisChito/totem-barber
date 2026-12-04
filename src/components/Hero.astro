@@ -1,40 +1,63 @@
 ---
+// Portada: galería oscura de las mejores fotos que cambian solas, con el titular encima.
 import { responsive } from '../lib/images';
+import { PHOTOS, HERO_SLIDES } from '../data/photos';
+import { waLink } from '../lib/format';
 import Icon from './Icon.astro';
 import type { Business } from '../lib/types';
 interface Props { business: Business }
 const { business: b } = Astro.props;
-const img = responsive('hero', 'barbero-trabajando');
+// encuadre en celular para que la cara y el corte queden en cuadro
+const focus: Record<string, string> = { 'maquina-fade': '55% 35%', 'low-fade-humo': '50% 30%', 'toalla-vapor': '45% 40%', 'barbero-en-silla': '60% 30%', 'textura-fade': '50% 25%' };
+const slides = HERO_SLIDES.map((name) => ({ ...PHOTOS[name], img: responsive('instagram', name), pos: focus[name] ?? '50% 40%' }));
 ---
-<section class="hero" aria-labelledby="hero-title">
-  <img class="hero-img" src={img.src} srcset={img.srcset} sizes="100vw" width={img.width} height={img.height}
-    alt="Barbero de Tótem haciendo un corte a un cliente en el local de Mérida" fetchpriority="high" decoding="async" />
-  <div class="hero-shade" aria-hidden="true"></div>
+<section class="hero" data-hero aria-labelledby="hero-title">
+  <div class="slides">
+    {slides.map((s, i) => (
+      <img class:list={['hero-slide', { 'is-on': i === 0 }]} src={s.img.src} srcset={s.img.srcset} sizes="100vw"
+        width={s.img.width} height={s.img.height} alt={i === 0 ? s.alt : ''} aria-hidden={i === 0 ? undefined : 'true'}
+        data-cap={s.caption} style={`--pos:${s.pos}`}
+        fetchpriority={i === 0 ? 'high' : undefined} loading={i === 0 ? undefined : 'lazy'} decoding="async" />
+    ))}
+  </div>
   <div class="wrap hero-body">
-    <p class="kicker"><Icon name="pin" size={16} /> Francisco de Montejo, Mérida</p>
-    <h1 id="hero-title">La barbería de Mérida donde cada corte se trabaja con calma.</h1>
-    <p class="hero-lead">Corte, barba, facial y cejas con toalla caliente, vapor de ozono y una bebida mientras esperas. Agenda en línea en menos de un minuto.</p>
-    <div class="hero-actions">
-      <a class="btn btn-oro" href="/agendar"><Icon name="calendar" /> Agendar cita</a>
-      <a class="btn" href="/servicios">Ver servicios y precios</a>
+    <p class="rating"><b>{b.rating.value.toFixed(1)}</b> <span class="stars" aria-hidden="true">★★★★★</span><span class="sr-only">de 5</span> · {b.rating.count} reseñas</p>
+    <h1 id="hero-title"><span>Fade y navaja</span> <span class="gold">en Montejo</span></h1>
+    <div class="actions">
+      <a class="btn btn-oro" href="/agendar">Agenda tu corte</a>
+      <a class="btn btn-ghost" href={waLink(b.phone, 'Hola Tótem, quiero agendar una cita')} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a>
     </div>
-    <p class="rating"><span class="stars" aria-hidden="true"><Icon name="star" size={16} /><Icon name="star" size={16} /><Icon name="star" size={16} /><Icon name="star" size={16} /><Icon name="star" size={16} /></span>
-      {b.rating.value.toFixed(1)} de 5 en {b.rating.count} reseñas</p>
+  </div>
+  <div class="meta" aria-hidden="true">
+    <span class="cap" data-hero-cap>{slides[0].caption}</span>
+    <span class="bars" data-hero-bars>{slides.map(() => <i></i>)}</span>
   </div>
 </section>
 
+<script>
+  import { startSlideshow } from '../scripts/hero-slideshow';
+  const root = document.querySelector<HTMLElement>('[data-hero]');
+  if (root) startSlideshow(root);
+</script>
+
 <style>
-  .hero { position: relative; min-height: min(88vh, 760px); display: grid; align-items: end; overflow: hidden; isolation: isolate; }
-  .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 30%; z-index: -2; }
-  .hero-shade { position: absolute; inset: 0; z-index: -1;
-    background: linear-gradient(180deg, rgba(20,19,18,.15) 0%, rgba(20,19,18,.55) 45%, rgba(20,19,18,.97) 92%),
-                linear-gradient(90deg, rgba(20,19,18,.85) 0%, rgba(20,19,18,.2) 70%); }
-  .hero-body { display: grid; gap: 20px; padding-top: 120px; padding-bottom: clamp(40px, 7vw, 80px); max-width: var(--max); }
-  .kicker { display: inline-flex; align-items: center; gap: 6px; color: var(--oro-claro); font-size: var(--t-sm); font-weight: 500; }
-  h1 { font-size: var(--t-2xl); max-width: 16ch; font-weight: 600; animation: rise .9s var(--ease) both; }
-  .hero-lead { font-size: var(--t-md); color: #d8d1c4; max-width: 52ch; }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-  .rating { display: flex; align-items: center; gap: 10px; color: var(--piedra); font-size: var(--t-sm); }
-  .stars { display: inline-flex; gap: 2px; color: var(--oro); }
-  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  .hero { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: hidden; isolation: isolate; background: var(--carbon); }
+  .slides { position: absolute; inset: 0; z-index: -1; }
+  .hero-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos);
+    opacity: 0; filter: brightness(.6) contrast(1.15) saturate(.9) sepia(.12); will-change: opacity, transform; }
+  .hero-slide.is-on { opacity: 1; }
+  @media (min-width: 900px) { .hero-slide { object-position: 50% 40%; } }
+  .slides::after { content: ''; position: absolute; inset: 0; background: rgba(13, 12, 11, .25); }
+  .hero-body { display: grid; gap: clamp(18px, 2.4vw, 28px); padding-top: 140px; padding-bottom: clamp(96px, 12vw, 132px); }
+  .rating { font-weight: 600; font-size: var(--t-md); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .rating b { font-family: var(--f-titulo); font-weight: 400; font-size: 1.6rem; color: var(--oro-claro); }
+  .stars { color: var(--oro); letter-spacing: 2px; }
+  h1 { font-size: clamp(3.4rem, 13.5vw, 12.5rem); line-height: .84; display: grid; }
+  .gold { color: var(--oro-claro); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .meta { position: absolute; right: var(--gutter); bottom: 32px; display: grid; justify-items: end; gap: 12px; color: var(--hueso); font-weight: 600; font-size: var(--t-sm); }
+  .bars { display: flex; gap: 6px; }
+  .bars i { display: block; width: 36px; height: 3px; background: rgba(241, 235, 223, .3); position: relative; overflow: hidden; }
+  .bars i::after { content: ''; position: absolute; inset: 0; background: var(--oro-claro); transform: scaleX(var(--p, 0)); transform-origin: left; }
+  @media (max-width: 899px) { .meta { left: var(--gutter); right: auto; bottom: 88px; justify-items: start; } .cap { display: none; } }
 </style>

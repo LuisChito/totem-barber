@@ -4,7 +4,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
 const MIGRATED = ['src/styles/global.css', 'src/layouts/Base.astro', 'src/scripts/motion.ts',
-  'src/components/Header.astro', 'src/components/Footer.astro', 'src/components/CtaBar.astro'];
+  'src/components/Header.astro', 'src/components/Footer.astro', 'src/components/CtaBar.astro',
+  'src/components/Hero.astro', 'src/scripts/hero-slideshow.ts'];
 
 const BANNED: [RegExp, string][] = [
   [/Cormorant|Montserrat/, 'tipografía vieja'],
