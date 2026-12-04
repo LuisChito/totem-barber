@@ -3,14 +3,15 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-const MIGRATED = ['src/styles/global.css', 'src/layouts/Base.astro', 'src/scripts/motion.ts'];
+const MIGRATED = ['src/styles/global.css', 'src/layouts/Base.astro', 'src/scripts/motion.ts',
+  'src/components/Header.astro', 'src/components/Footer.astro', 'src/components/CtaBar.astro'];
 
 const BANNED: [RegExp, string][] = [
   [/Cormorant|Montserrat/, 'tipografía vieja'],
   [/(linear|radial)-gradient/, 'degradado'],
   [/backdrop-filter/, 'efecto vidrio'],
   [/marquee/i, 'cinta de texto corriendo'],
-  [/border-radius:\s*(?!0[;\s}]|50%|999px)[^;}]+/, 'esquina suave'],
+  [/border-radius:(?!\s*(0[;\s}]|50%|999px))[^;}]+/, 'esquina suave'],
   [/box-shadow:(?!\s*none)(?![^;]*inset)(?![^;]*var\(--focus\))[^;}]+/, 'sombra en reposo'],
   [/var\(--(concreto|linea|piedra|f-display)/, 'token viejo'],
   [/Google(?!\s*Maps)/, 'atribuir reseñas a Google'],
