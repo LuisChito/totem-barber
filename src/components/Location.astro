@@ -56,15 +56,15 @@ const order = [1, 2, 3, 4, 5, 6, 0];
   .grid { display: grid; gap: clamp(40px, 6vw, 80px); }
   @media (min-width: 900px) { .grid { grid-template-columns: 1fr 420px; align-items: start; } }
   .info { display: grid; gap: 24px; }
-  .addr { display: flex; gap: 12px; font-size: var(--t-lg); font-weight: 600; line-height: 1.25; }
+  .addr { display: flex; gap: 12px; font-size: clamp(1.3rem, 1rem + 1.4vw, 2.2rem); font-weight: 600; line-height: 1.25; }
   .addr :global(svg) { color: var(--oro); flex: none; margin-top: 6px; }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; }
   .hours-card { background: var(--carbon-2); padding: clamp(24px, 3vw, 36px); display: grid; gap: 16px; }
   .hours-card h3 { color: var(--oro-claro); }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  th, td { padding: 10px 0; box-shadow: inset 0 -1px 0 var(--campo); text-align: left; font-weight: 400; }
+  th, td { padding: 10px 0; border-bottom: 1px solid var(--campo); text-align: left; font-weight: 400; } /* taste-skill-ignore: tabla real de horario */
   td { text-align: right; }
-  tr:last-child th, tr:last-child td { box-shadow: none; }
+  tr:last-child th, tr:last-child td { border-bottom: 0; }
   :global(tr.is-today) th, :global(tr.is-today) td { color: var(--oro-claro); font-weight: 700; }
   .today { color: var(--gris); min-height: 1.4em; font-weight: 600; }
 </style>

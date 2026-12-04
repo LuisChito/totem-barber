@@ -1,14 +1,13 @@
 // Guardia de diseño: evita que vuelvan los recursos que hacían ver la web "hecha por IA"
-// y las afirmaciones falsas sobre las reseñas. Cada tarea del rework agrega sus archivos a MIGRATED.
+// y las afirmaciones falsas sobre las reseñas. Revisa todos los .astro, .css y .ts de src/.
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 
-const MIGRATED = ['src/styles/global.css', 'src/layouts/Base.astro', 'src/scripts/motion.ts',
-  'src/components/Header.astro', 'src/components/Footer.astro', 'src/components/CtaBar.astro',
-  'src/components/Hero.astro', 'src/scripts/hero-slideshow.ts',
-  'src/components/ServiceTotem.astro', 'src/components/Gallery.astro',
-  'src/components/BarberCard.astro', 'src/components/Reviews.astro', 'src/components/Location.astro', 'src/components/Faq.astro', 'src/pages/index.astro',
-  'src/pages/servicios.astro', 'src/pages/equipo.astro', 'src/pages/404.astro', 'src/pages/aviso-de-privacidad.astro', 'src/pages/agendar.astro', 'src/pages/cita.astro'];
+// todo el código del sitio
+const MIGRATED = (readdirSync('src', { recursive: true }) as string[])
+  .map((f) => join('src', f).replace(/\\/g, '/'))
+  .filter((f) => /\.(astro|css|ts)$/.test(f));
 
 const BANNED: [RegExp, string][] = [
   [/Cormorant|Montserrat/, 'tipografía vieja'],
@@ -17,7 +16,7 @@ const BANNED: [RegExp, string][] = [
   [/marquee/i, 'cinta de texto corriendo'],
   [/border-radius:(?!\s*(0[;\s}]|50%|999px))[^;}]+/, 'esquina suave'],
   [/box-shadow:(?!\s*none)(?![^;]*inset)(?![^;]*var\(--focus\))[^;}]+/, 'sombra en reposo'],
-  [/var\(--(concreto|linea|piedra|f-display)/, 'token viejo'],
+  [/--(concreto|linea|piedra|f-display)\b/, 'token viejo'],
   [/Google(?!\s*Maps)/, 'atribuir reseñas a Google'],
   [/\[data-reveal\][^{]*\{[^}]*opacity:\s*0/, 'contenido oculto sin JS'],
 ];

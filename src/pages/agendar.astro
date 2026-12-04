@@ -59,7 +59,7 @@ const config = { api: apiBase(), phone: business.phone, services, barbers, close
 <style is:global>
   /* elementos generados por el script (fuera del alcance de estilos con scope) */
   .bk-title { font-family: var(--f-titulo); text-transform: uppercase; font-weight: 400; font-size: clamp(1.8rem, 1.2rem + 2vw, 2.6rem); line-height: .95; margin-bottom: 20px; }
-  .bk-notice { background: var(--carbon); box-shadow: inset 4px 0 0 var(--oro); color: var(--oro-claro); padding: 12px 14px;  margin-bottom: 16px; }
+  .bk-notice { background: var(--oro); color: var(--carbon); font-weight: 600; padding: 12px 14px;  margin-bottom: 16px; }
   .bk-list { display: grid; gap: 8px; }
   .bk-opt { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: center; width: 100%; text-align: left; padding: 16px 18px; min-height: 56px;
     background: var(--carbon); border: 2px solid var(--campo);  color: var(--hueso); font: inherit; cursor: pointer; transition: border-color .15s var(--ease); }
@@ -81,19 +81,19 @@ const config = { api: apiBase(), phone: business.phone, services, barbers, close
   .bk-field { display: grid; gap: 6px; }
   .bk-field label { font-weight: 600; font-size: var(--t-sm); }
   .bk-field input, .bk-field textarea { min-height: 48px; padding: 10px 14px; background: var(--carbon); border: 2px solid var(--campo);  color: var(--hueso); font: 400 1rem/1.4 var(--f-body); }
-  .bk-field input:focus, .bk-field textarea:focus { outline: none; border-color: var(--oro); box-shadow: var(--focus); }
+  .bk-field input:focus, .bk-field textarea:focus { outline: none; border-color: var(--oro); box-shadow: var(--focus); } /* taste-skill-ignore: anillo de foco, solo al enfocar */
   .bk-field [aria-invalid='true'] { border-color: var(--error); }
   .bk-err { color: var(--error); font-size: var(--t-sm); }
   .bk-hint { color: var(--gris); font-size: var(--t-sm); }
   .bk-check { display: flex; gap: 10px; align-items: flex-start; font-size: var(--t-sm); }
   .bk-check input { width: 22px; height: 22px; accent-color: var(--oro); flex: none; margin-top: 1px; }
-  .bk-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .bk-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; } /* taste-skill-ignore: campo trampa oculto */
   .bk-nav { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
   .bk-back { background: none; border: 0; color: var(--gris); font: 600 var(--t-sm)/1 var(--f-body); cursor: pointer; padding: 12px 0; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
   .bk-done { display: grid; gap: 14px; }
   .bk-code { font-family: var(--f-titulo); font-size: clamp(2.6rem, 8vw, 3.6rem); color: var(--oro-claro); letter-spacing: .04em; line-height: 1; }
-  .sum-row { display: grid; gap: 2px; padding-bottom: 10px; border-bottom: 1px solid var(--campo); }
-  .sum-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .sum-row { display: grid; gap: 2px; }
+
   .sum-row span { color: var(--gris); font-size: .8rem; }
   .sum-row b { font-weight: 600; }
   .sum-price { font-family: var(--f-titulo); font-size: 1.8rem; color: var(--oro-claro); }

@@ -2,6 +2,7 @@
 import reviews from '../data/reviews.json';
 interface Props { rating: { value: number; count: number } }
 const { rating } = Astro.props;
+import Icon from './Icon.astro';
 const shown = reviews.slice(0, 3);
 ---
 <section class="section" id="resenas" aria-labelledby="resenas-title" data-reveal-group>
@@ -9,7 +10,7 @@ const shown = reviews.slice(0, 3);
     <div class="score">
       <h2 id="resenas-title" class="sr-only">Lo que dicen los clientes</h2>
       <p class="big" aria-label={`${rating.value.toFixed(1)} de 5 estrellas`} data-reveal>{rating.value.toFixed(1)}</p>
-      <p class="stars" aria-hidden="true" data-reveal>★★★★★</p>
+      <p class="stars" aria-hidden="true" data-reveal>{[1, 2, 3, 4, 5].map(() => <Icon name="star" size={28} />)}</p>
       <p class="count" data-reveal>{rating.count} reseñas de clientes que agendaron en línea.</p>
     </div>
     <ul class="list">
@@ -25,10 +26,11 @@ const shown = reviews.slice(0, 3);
   @media (min-width: 960px) { .layout { grid-template-columns: 5fr 7fr; align-items: start; } }
   .score { display: grid; gap: 8px; align-content: start; }
   .big { font-family: var(--f-titulo); font-size: clamp(9rem, 6rem + 14vw, 22rem); line-height: .78; color: var(--oro); letter-spacing: -0.03em; }
-  .stars { color: var(--oro-claro); font-size: 1.8rem; letter-spacing: 6px; }
+  .stars { color: var(--oro-claro); display: flex; gap: 6px; margin-top: clamp(16px, 2vw, 28px); }
+  .stars :global(svg) { fill: currentColor; }
   .count { font-size: var(--t-md); font-weight: 600; max-width: 26ch; }
   .list { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(32px, 4vw, 56px); }
   .rv { display: grid; gap: 12px; }
-  .rv-text { font-family: var(--f-titulo); text-transform: uppercase; font-size: clamp(1.6rem, 1rem + 2vw, 2.6rem); line-height: 1.02; }
+  .rv-text { font-family: var(--f-titulo); text-transform: uppercase; font-size: clamp(1.4rem, .9rem + 2vw, 2.6rem); line-height: 1.02; }
   .rv-name { color: var(--oro-claro); font-weight: 700; }
 </style>
