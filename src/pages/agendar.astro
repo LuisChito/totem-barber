@@ -40,62 +40,62 @@ const config = { api: apiBase(), phone: business.phone, services, barbers, close
 </script>
 
 <style>
-  h1 { font-size: var(--t-2xl); }
+  h1 { font-size: var(--t-xl); }
   .booking-sec { padding-bottom: 120px; }
   .booking { display: grid; gap: 20px; }
   @media (min-width: 960px) { .booking { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } .steps { grid-column: 1 / -1; } }
   .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; counter-reset: s; }
-  .steps li { counter-increment: s; font-size: var(--t-sm); color: var(--piedra); padding-top: 10px; border-top: 3px solid var(--linea); }
+  .steps li { counter-increment: s; font-size: var(--t-sm); font-weight: 600; color: var(--gris); padding-top: 12px; border-top: 4px solid var(--carbon-2); }
   .steps li::before { content: counter(s) ' · '; }
-  .steps li.is-done { border-top-color: #7a6431; color: var(--hueso); }
+  .steps li.is-done { border-top-color: var(--gris); color: var(--hueso); }
   .steps li.is-current { border-top-color: var(--oro); color: var(--oro-claro); font-weight: 600; }
   @media (max-width: 520px) { .steps li { font-size: 0.75rem; } }
-  .panel { min-width: 0; background: var(--concreto); border: 1px solid var(--linea); border-radius: 14px; padding: clamp(18px, 3vw, 28px); min-height: 280px; }
+  .panel { min-width: 0; background: var(--carbon-2);  padding: clamp(18px, 3vw, 28px); min-height: 280px; }
   .summary[hidden] { display: none; }
-  .summary { background: #181715; border: 1px solid var(--linea); border-radius: 14px; padding: 20px; display: grid; gap: 10px; }
+  .summary { background: var(--carbon-2);  padding: 20px; display: grid; gap: 10px; }
   @media (min-width: 960px) { .summary { position: sticky; top: 88px; } }
 </style>
 
 <style is:global>
   /* elementos generados por el script (fuera del alcance de estilos con scope) */
-  .bk-title { font-family: var(--f-display); font-size: 1.7rem; margin-bottom: 16px; }
-  .bk-notice { background: #3a2d14; border: 1px solid #7a6431; color: var(--oro-claro); padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; }
+  .bk-title { font-family: var(--f-titulo); text-transform: uppercase; font-weight: 400; font-size: clamp(1.8rem, 1.2rem + 2vw, 2.6rem); line-height: .95; margin-bottom: 20px; }
+  .bk-notice { background: var(--carbon); box-shadow: inset 4px 0 0 var(--oro); color: var(--oro-claro); padding: 12px 14px;  margin-bottom: 16px; }
   .bk-list { display: grid; gap: 8px; }
   .bk-opt { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: center; width: 100%; text-align: left; padding: 16px 18px; min-height: 56px;
-    background: var(--carbon); border: 1px solid var(--linea); border-radius: 10px; color: var(--hueso); font: inherit; cursor: pointer; transition: border-color .15s var(--ease); }
-  .bk-opt:hover { border-color: var(--piedra); }
-  .bk-opt[aria-pressed='true'] { border-color: var(--oro); background: #221d12; }
-  .bk-opt strong { font-family: var(--f-display); font-size: 1.35rem; font-weight: 600; }
-  .bk-opt small { color: var(--piedra); }
-  .bk-opt .bk-price { font-family: var(--f-display); font-size: 1.5rem; color: var(--oro-claro); grid-row: span 2; }
+    background: var(--carbon); border: 2px solid var(--campo);  color: var(--hueso); font: inherit; cursor: pointer; transition: border-color .15s var(--ease); }
+  .bk-opt:hover { border-color: var(--gris); }
+  .bk-opt[aria-pressed='true'] { border-color: var(--oro); background: var(--carbon); color: var(--oro-claro); }
+  .bk-opt strong { font-family: var(--f-titulo); text-transform: uppercase; font-size: 1.5rem; font-weight: 400; }
+  .bk-opt small { color: var(--gris); }
+  .bk-opt .bk-price { font-family: var(--f-titulo); font-size: 1.5rem; color: var(--oro-claro); grid-row: span 2; }
   .bk-days { display: grid; grid-auto-flow: column; grid-auto-columns: 76px; gap: 8px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; }
-  .bk-day { scroll-snap-align: start; display: grid; justify-items: center; gap: 2px; padding: 10px 4px; min-height: 72px; background: var(--carbon); border: 1px solid var(--linea); border-radius: 10px; color: var(--hueso); font: inherit; cursor: pointer; }
-  .bk-day span { font-size: .75rem; color: var(--piedra); text-transform: capitalize; }
-  .bk-day b { font-family: var(--f-display); font-size: 1.6rem; line-height: 1; }
-  .bk-day[aria-pressed='true'] { border-color: var(--oro); background: #221d12; }
+  .bk-day { scroll-snap-align: start; display: grid; justify-items: center; gap: 2px; padding: 10px 4px; min-height: 72px; background: var(--carbon); border: 2px solid var(--campo);  color: var(--hueso); font: inherit; cursor: pointer; }
+  .bk-day span { font-size: .75rem; color: var(--gris); text-transform: capitalize; }
+  .bk-day b { font-family: var(--f-titulo); font-size: 1.6rem; line-height: 1; }
+  .bk-day[aria-pressed='true'] { border-color: var(--oro); color: var(--oro-claro); }
   .bk-day:disabled { opacity: .4; cursor: not-allowed; }
   .bk-times { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 16px; }
-  .bk-time { min-height: 48px; background: var(--carbon); border: 1px solid var(--linea); border-radius: 8px; color: var(--hueso); font: 600 1rem/1 var(--f-body); cursor: pointer; font-variant-numeric: tabular-nums; }
+  .bk-time { min-height: 48px; background: var(--carbon); border: 2px solid var(--campo);  color: var(--hueso); font: 600 1rem/1 var(--f-body); cursor: pointer; font-variant-numeric: tabular-nums; }
   .bk-time:hover { border-color: var(--oro); }
   .bk-form { display: grid; gap: 16px; max-width: 520px; }
   .bk-field { display: grid; gap: 6px; }
   .bk-field label { font-weight: 600; font-size: var(--t-sm); }
-  .bk-field input, .bk-field textarea { min-height: 48px; padding: 10px 14px; background: var(--carbon); border: 1px solid var(--linea); border-radius: 8px; color: var(--hueso); font: 400 1rem/1.4 var(--f-body); }
-  .bk-field input:focus, .bk-field textarea:focus { outline: none; border-color: var(--oro); box-shadow: 0 0 0 3px rgba(201,162,74,.25); }
+  .bk-field input, .bk-field textarea { min-height: 48px; padding: 10px 14px; background: var(--carbon); border: 2px solid var(--campo);  color: var(--hueso); font: 400 1rem/1.4 var(--f-body); }
+  .bk-field input:focus, .bk-field textarea:focus { outline: none; border-color: var(--oro); box-shadow: var(--focus); }
   .bk-field [aria-invalid='true'] { border-color: var(--error); }
   .bk-err { color: var(--error); font-size: var(--t-sm); }
-  .bk-hint { color: var(--piedra); font-size: var(--t-sm); }
+  .bk-hint { color: var(--gris); font-size: var(--t-sm); }
   .bk-check { display: flex; gap: 10px; align-items: flex-start; font-size: var(--t-sm); }
   .bk-check input { width: 22px; height: 22px; accent-color: var(--oro); flex: none; margin-top: 1px; }
   .bk-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .bk-nav { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
-  .bk-back { background: none; border: 0; color: var(--piedra); font: 600 var(--t-sm)/1 var(--f-body); cursor: pointer; padding: 12px 0; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+  .bk-back { background: none; border: 0; color: var(--gris); font: 600 var(--t-sm)/1 var(--f-body); cursor: pointer; padding: 12px 0; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
   .bk-done { display: grid; gap: 14px; }
-  .bk-code { font-family: var(--f-display); font-size: clamp(2.6rem, 8vw, 3.6rem); color: var(--oro-claro); letter-spacing: .04em; line-height: 1; }
-  .sum-row { display: grid; gap: 2px; padding-bottom: 10px; border-bottom: 1px solid var(--linea); }
+  .bk-code { font-family: var(--f-titulo); font-size: clamp(2.6rem, 8vw, 3.6rem); color: var(--oro-claro); letter-spacing: .04em; line-height: 1; }
+  .sum-row { display: grid; gap: 2px; padding-bottom: 10px; border-bottom: 1px solid var(--campo); }
   .sum-row:last-child { border-bottom: 0; padding-bottom: 0; }
-  .sum-row span { color: var(--piedra); font-size: .8rem; }
+  .sum-row span { color: var(--gris); font-size: .8rem; }
   .sum-row b { font-weight: 600; }
-  .sum-price { font-family: var(--f-display); font-size: 1.8rem; color: var(--oro-claro); }
-  .bk-spin { color: var(--piedra); }
+  .sum-price { font-family: var(--f-titulo); font-size: 1.8rem; color: var(--oro-claro); }
+  .bk-spin { color: var(--gris); }
 </style>

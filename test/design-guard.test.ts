@@ -7,7 +7,8 @@ const MIGRATED = ['src/styles/global.css', 'src/layouts/Base.astro', 'src/script
   'src/components/Header.astro', 'src/components/Footer.astro', 'src/components/CtaBar.astro',
   'src/components/Hero.astro', 'src/scripts/hero-slideshow.ts',
   'src/components/ServiceTotem.astro', 'src/components/Gallery.astro',
-  'src/components/BarberCard.astro', 'src/components/Reviews.astro', 'src/components/Location.astro', 'src/components/Faq.astro', 'src/pages/index.astro'];
+  'src/components/BarberCard.astro', 'src/components/Reviews.astro', 'src/components/Location.astro', 'src/components/Faq.astro', 'src/pages/index.astro',
+  'src/pages/servicios.astro', 'src/pages/equipo.astro', 'src/pages/404.astro', 'src/pages/aviso-de-privacidad.astro', 'src/pages/agendar.astro', 'src/pages/cita.astro'];
 
 const BANNED: [RegExp, string][] = [
   [/Cormorant|Montserrat/, 'tipografía vieja'],
