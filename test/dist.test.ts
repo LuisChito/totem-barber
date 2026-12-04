@@ -1,6 +1,12 @@
 // Revisa el HTML generado (dist/) del inicio. Requiere `npm run build` antes.
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
+import { PHOTOS } from '../src/data/photos';
+
+// las URLs construidas son /_astro/<nombre>-<ancho>.<hash>.webp
+const NAMES = Object.keys(PHOTOS).join('|');
+const IG = new RegExp(`/_astro/(${NAMES})-\\d+\\.`);
+const IG_ALL = new RegExp(`<img\\b[^>]*/_astro/(${NAMES})-\\d+\\.`, 'g');
 
 function page(path = 'dist/index.html'): string {
   if (!existsSync(path)) throw new Error('No existe ' + path + ': corre `npm run build` primero');
@@ -34,5 +40,36 @@ describe('portada (galería oscura)', () => {
 
   it('el botón principal lleva a agendar', () => {
     expect(html).toMatch(/<a\b[^>]*href="\/agendar"[^>]*>[^<]*(<[^>]+>[^<]*)*?Agenda tu corte/);
+  });
+});
+
+const section = (html: string, id: string) => {
+  const start = html.search(new RegExp(`<section\\b[^>]*id="${id}"`));
+  if (start < 0) return '';
+  const end = html.indexOf('</section>', start);
+  return html.slice(start, end);
+};
+
+describe('inicio: precios y trabajos', () => {
+  const html = page();
+
+  it('precios en un bloque de oro con los cinco precios', () => {
+    const s = section(html, 'servicios');
+    expect(s).toMatch(/^<section\b[^>]*class="[^"]*\bon-oro\b/);
+    for (const p of ['$270', '$200', '$390', '$100', '$580']) expect(text(s)).toContain(p);
+    expect(s).not.toMatch(/<ol\b/);
+  });
+
+  it('"En cada visita" va dentro de precios, con foto y sin íconos', () => {
+    const s = section(html, 'servicios');
+    expect(text(s)).toMatch(/toalla caliente/i);
+    expect(s).toMatch(IG);
+    expect(s).not.toMatch(/<svg\b/);
+  });
+
+  it('trabajos muestra al menos 3 fotos de Instagram', () => {
+    const s = section(html, 'galeria');
+    expect(text(s)).toMatch(/Salido de la silla/i);
+    expect((s.match(IG_ALL) || []).length).toBeGreaterThanOrEqual(3);
   });
 });

@@ -11,17 +11,14 @@ import Icon from '../components/Icon.astro';
 import { getBusiness, getServices, getBarbers } from '../lib/api';
 import { buildFaqJsonLd } from '../lib/seo';
 import { buildFaq } from '../lib/faq';
+import { responsive } from '../lib/images';
+import { PHOTOS } from '../data/photos';
 
 const business = await getBusiness();
 const services = await getServices();
 const barbers = await getBarbers();
 const FAQ = buildFaq(services, business);
-const includes = [
-  { t: 'Toalla caliente', d: 'Abre el poro y suaviza la barba antes de la navaja.' },
-  { t: 'Vapor de ozono', d: 'Limpia y relaja la piel durante el servicio de barba.' },
-  { t: 'Mascarilla negra', d: 'Retira puntos negros en cada corte de cabello.' },
-  { t: 'Bebida de cortesía', d: 'Algo para tomar mientras te atendemos.' },
-];
+const visita = responsive('instagram', 'toalla-vapor');
 ---
 <Base
   title="Tótem Barber Studio | Barbería en Mérida, Yucatán"
@@ -31,28 +28,23 @@ const includes = [
 >
   <Hero business={business} />
 
-  <section class="section" id="servicios" aria-labelledby="servicios-title">
+  <section class="section on-oro precios-sec" id="servicios" aria-labelledby="servicios-title" data-reveal-group>
     <div class="wrap">
-      <div class="section-head">
-        <h2 id="servicios-title">Servicios y precios</h2>
-        <p class="lead">Precios fijos, sin sorpresas. Elige tu servicio y agenda directo con el barbero que prefieras.</p>
-      </div>
+      <h2 id="servicios-title" class="precios-title" data-reveal>Precios fijos, sin sorpresas</h2>
       <ServiceTotem services={services} />
-      <p class="more"><a href="/servicios">Ver qué incluye cada servicio</a></p>
+      <div class="visita">
+        <img src={visita.src} srcset={visita.srcset} sizes="(min-width: 900px) 40vw, 100vw" width={visita.width} height={visita.height}
+          alt={PHOTOS['toalla-vapor'].alt} loading="lazy" decoding="async" data-reveal />
+        <div class="visita-text" data-reveal>
+          <h3>En cada visita</h3>
+          <p>Toalla caliente, vapor de ozono, mascarilla negra para puntos negros y una bebida de cortesía mientras te atendemos. Va incluido, no se cobra aparte.</p>
+          <a class="visita-link" href="/servicios">Ver qué incluye cada servicio</a>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="section includes" aria-labelledby="incluye-title">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="incluye-title">En cada visita</h2>
-        <p class="lead">Lo que hace diferente sentarse en una silla de Tótem.</p>
-      </div>
-      <ul class="inc-list">
-        {includes.map((i) => <li><Icon name="check" /><div><h3>{i.t}</h3><p class="muted">{i.d}</p></div></li>)}
-      </ul>
-    </div>
-  </section>
+  <Gallery instagram={business.instagram} />
 
   <section class="section" id="equipo" aria-labelledby="equipo-title">
     <div class="wrap">
@@ -64,7 +56,6 @@ const includes = [
     </div>
   </section>
 
-  <Gallery instagram={business.instagram} />
   <Reviews rating={business.rating} />
   <Location business={business} />
   <Faq items={FAQ} />
@@ -79,14 +70,14 @@ const includes = [
 </Base>
 
 <style>
-  .more { margin-top: 20px; }
-  .includes { background: #181715; border-block: 1px solid var(--linea); }
-  .inc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px; }
-  @media (min-width: 720px) { .inc-list { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1100px) { .inc-list { grid-template-columns: repeat(4, 1fr); } }
-  .inc-list li { display: flex; gap: 14px; }
-  .inc-list :global(svg) { color: var(--oro); flex: none; margin-top: 4px; }
-  .inc-list h3 { font-size: 1.35rem; margin-bottom: 4px; }
+  .precios-title { font-size: clamp(3rem, 1rem + 8vw, 8.5rem); line-height: .86; max-width: 11ch; margin-bottom: clamp(24px, 4vw, 48px); }
+  .visita { display: grid; gap: clamp(24px, 4vw, 56px); margin-top: clamp(56px, 8vw, 112px); align-items: center; }
+  @media (min-width: 900px) { .visita { grid-template-columns: 5fr 6fr; } }
+  .visita img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: contrast(1.1) saturate(1.05) sepia(.1); }
+  .visita-text { display: grid; gap: 16px; justify-items: start; }
+  .visita-text h3 { font-size: clamp(2.4rem, 1.2rem + 4vw, 4.5rem); }
+  .visita-text p { font-size: var(--t-md); font-weight: 500; max-width: 46ch; }
+  .visita-link { font-weight: 700; text-decoration-thickness: 2px; min-height: 44px; display: inline-flex; align-items: center; }
   .team { display: grid; gap: 16px; }
   @media (min-width: 720px) { .team { grid-template-columns: repeat(3, 1fr); } }
   .final { text-align: left; }
