@@ -18,9 +18,8 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
       await page.goto('/');
       const lines = await page.locator('h1').evaluate((h) => {
         const spans = Array.from(h.querySelectorAll('span'));
-        const lh = parseFloat(getComputedStyle(h).lineHeight);
-        // cada renglón (span) debe medir una sola línea
-        return spans.map((s) => Math.round(s.getBoundingClientRect().height / lh));
+        // cada renglón (span) debe medir una sola línea de su propio tamaño
+        return spans.map((s) => Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight)));
       });
       expect(lines).toEqual([1, 1]);
     });

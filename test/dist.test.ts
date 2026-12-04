@@ -15,26 +15,28 @@ function page(path = 'dist/index.html'): string {
 const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 const imgs = (html: string, cls: string) => (html.match(/<img\b[^>]*>/g) || []).filter((t) => new RegExp(`class="[^"]*\\b${cls}\\b`).test(t));
 
-describe('portada (galería oscura)', () => {
+describe('portada (tótem de fotos)', () => {
   const html = page();
+  const start = html.search(/<section\b[^>]*data-hero/);
+  const hero = start < 0 ? '' : html.slice(start, html.indexOf('</section>', start));
 
-  it('tiene 5 fotos; la primera carga con prioridad y las demás en diferido', () => {
-    const slides = imgs(html, 'hero-slide');
-    expect(slides).toHaveLength(5);
-    expect(slides[0]).toMatch(/fetchpriority="high"/);
-    expect(slides[0]).not.toMatch(/loading="lazy"/);
-    for (const s of slides.slice(1)) expect(s).toMatch(/loading="lazy"/);
-    expect(slides[0]).toMatch(/class="[^"]*\bis-on\b/);
+  it('tiene 3 columnas de fotos; la primera foto carga con prioridad', () => {
+    expect((hero.match(/class="hero-col\b/g) || []).length).toBe(3);
+    const first = hero.match(/<img\b[^>]*>/)?.[0] ?? '';
+    expect(first).toMatch(/fetchpriority="high"/);
+    expect(first).not.toMatch(/loading="lazy"/);
+    expect(html).not.toMatch(/hero-slide/);
   });
 
-  it('el titular dice "Fade y navaja en Montejo"', () => {
+  it('el titular dice el nombre: "Tótem Barber Studio"', () => {
     const h1 = html.match(/<h1\b[\s\S]*?<\/h1>/)?.[0] ?? '';
-    expect(text(h1)).toMatch(/Fade y navaja/);
-    expect(text(h1)).toMatch(/en Montejo/);
+    expect(text(h1)).toMatch(/Tótem/);
+    expect(text(h1)).toMatch(/Barber Studio/);
+    expect(text(hero)).toMatch(/Barbería en Francisco de Montejo, Mérida/);
   });
 
-  it('muestra 18 reseñas sin atribuirlas a Google', () => {
-    expect(text(html)).toMatch(/18 reseñas/);
+  it('no muestra el número de reseñas ni las atribuye a Google', () => {
+    expect(text(html)).not.toMatch(/18 reseñas/);
     expect(html.replace(/Google Maps/g, '')).not.toMatch(/Google/);
   });
 
@@ -84,10 +86,9 @@ describe('inicio: equipo, reseñas y cierre', () => {
     expect((s.match(/href="\/agendar\?barbero=/g) || []).length).toBe(3);
   });
 
-  it('reseñas: 5.0 grande, 18 reseñas de clientes que agendaron en línea, presentadas como resumen', () => {
+  it('reseñas: 5.0 grande, sin número de reseñas, presentadas como resumen', () => {
     const s = section(html, 'resenas');
     expect(text(s)).toContain('5.0');
-    expect(text(s)).toMatch(/18 reseñas de clientes que agendaron en línea/);
     expect(text(s)).toMatch(/Resumen de la reseña de/);
   });
 

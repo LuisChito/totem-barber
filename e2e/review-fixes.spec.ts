@@ -19,22 +19,3 @@ test.describe('escritorio', () => {
     await expect(page.locator('.site-header .btn-agendar')).toBeInViewport();
   });
 });
-
-test('la primera foto no da un salto de zoom al repetir la galería', async ({ page }) => {
-  test.setTimeout(70_000);
-  await page.goto('/');
-  const slide = page.locator('.hero-slide').first();
-  let prev: number | null = null;
-  let worst = 0;
-  const end = Date.now() + 36_000; // una vuelta completa: 5 × (5 s + 1.2 s)
-  while (Date.now() < end) {
-    const { o, s } = await slide.evaluate((e) => {
-      const m = new DOMMatrix(getComputedStyle(e).transform);
-      return { o: Number(getComputedStyle(e).opacity), s: m.a };
-    });
-    if (o > 0.5 && prev !== null) worst = Math.max(worst, prev - s); // zoom que baja de golpe mientras se ve
-    prev = o > 0.5 ? s : null;
-    await page.waitForTimeout(100);
-  }
-  expect(worst).toBeLessThan(0.02);
-});

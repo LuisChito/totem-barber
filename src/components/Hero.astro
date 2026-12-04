@@ -1,64 +1,80 @@
 ---
-// Portada: galería oscura de las mejores fotos que cambian solas, con el titular encima.
+// Portada "tótem de fotos": el nombre al frente y tres columnas de cortes reales que suben y bajan despacio.
 import { responsive } from '../lib/images';
-import { PHOTOS, HERO_SLIDES } from '../data/photos';
+import { PHOTOS, type PhotoName } from '../data/photos';
 import { waLink } from '../lib/format';
 import Icon from './Icon.astro';
 import type { Business } from '../lib/types';
 interface Props { business: Business }
 const { business: b } = Astro.props;
-// encuadre en celular para que la cara y el corte queden en cuadro
-const focus: Record<string, string> = { 'maquina-fade': '55% 35%', 'low-fade-humo': '50% 30%', 'toalla-vapor': '45% 40%', 'barbero-en-silla': '60% 30%', 'textura-fade': '50% 25%' };
-const slides = HERO_SLIDES.map((name) => ({ ...PHOTOS[name], img: responsive('instagram', name), pos: focus[name] ?? '50% 40%' }));
+const columns: { dir: 'up' | 'down'; speed: number; photos: PhotoName[] }[] = [
+  { dir: 'up', speed: 44, photos: ['maquina-fade', 'fade-barba', 'rizos-naturales', 'toalla-vapor', 'cliente-canas'] },
+  { dir: 'down', speed: 52, photos: ['textura-fade', 'mascarilla-negra', 'fade-rizos', 'barbero-en-silla', 'equipo-fachada'] },
+  { dir: 'up', speed: 40, photos: ['low-fade-humo', 'espejo-corte', 'fade-alto-barba', 'cliente-sillon', 'rizos-fade-bajo'] },
+];
+const cols = columns.map((c) => ({ ...c, items: c.photos.map((n) => ({ ...PHOTOS[n], img: responsive('instagram', n) })) }));
 ---
 <section class="hero" data-hero aria-labelledby="hero-title">
-  <div class="slides">
-    {slides.map((s, i) => (
-      <img class:list={['hero-slide', { 'is-on': i === 0 }]} src={s.img.src} srcset={s.img.srcset} sizes="100vw"
-        width={s.img.width} height={s.img.height} alt={i === 0 ? s.alt : ''} aria-hidden={i === 0 ? undefined : 'true'}
-        data-cap={s.caption} style={`--pos:${s.pos}`}
-        fetchpriority={i === 0 ? 'high' : undefined} loading={i === 0 ? undefined : 'lazy'} decoding="async" />
+  <div class="cols">
+    {cols.map((c, ci) => (
+      <div class="hero-col">
+        <div class="track" data-hero-track data-dir={c.dir} data-speed={c.speed}>
+          {[0, 1].map((copy) => c.items.map((p, i) => (
+            <img src={p.img.src} srcset={p.img.srcset} sizes="(min-width: 900px) 17vw, 34vw" width={p.img.width} height={p.img.height}
+              alt={copy === 0 ? p.alt : ''} aria-hidden={copy === 0 ? undefined : 'true'}
+              class:list={{ framed: ci === 1 && i % 3 === 1 }}
+              fetchpriority={copy === 0 && ci === 0 && i === 0 ? 'high' : undefined}
+              loading={copy === 0 && i === 0 ? undefined : 'lazy'} decoding="async" />
+          )))}
+        </div>
+      </div>
     ))}
   </div>
   <div class="wrap hero-body">
-    <p class="rating"><b>{b.rating.value.toFixed(1)}</b> <span class="stars" aria-hidden="true">{[1, 2, 3, 4, 5].map(() => <Icon name="star" size={18} />)}</span><span class="sr-only">de 5</span> · {b.rating.count} reseñas</p>
-    <h1 id="hero-title"><span>Fade y navaja</span> <span class="gold">en Montejo</span></h1>
-    <div class="actions">
-      <a class="btn btn-oro" href="/agendar">Agenda tu corte</a>
-      <a class="btn btn-ghost" href={waLink(b.phone, 'Hola Tótem, quiero agendar una cita')} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a>
+    <h1 id="hero-title"><span class="name">Tótem</span> <span class="kind">Barber Studio</span></h1>
+    <div class="bottom">
+      <p class="lead">Barbería en Francisco de Montejo, Mérida. Fade, barba a navaja, toalla caliente y una bebida mientras esperas.</p>
+      <div class="actions">
+        <a class="btn btn-oro" href="/agendar">Agenda tu corte</a>
+        <a class="btn btn-ghost" href={waLink(b.phone, 'Hola Tótem, quiero agendar una cita')} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a>
+      </div>
+      <p class="stars"><span aria-hidden="true">{[1, 2, 3, 4, 5].map(() => <Icon name="star" size={20} />)}</span><span class="sr-only">Calificación 5 de 5</span></p>
     </div>
-  </div>
-  <div class="meta" aria-hidden="true">
-    <span class="cap" data-hero-cap>{slides[0].caption}</span>
-    <span class="bars" data-hero-bars>{slides.map(() => <i></i>)}</span>
   </div>
 </section>
 
 <script>
-  import { startSlideshow } from '../scripts/hero-slideshow';
+  import { startColumns } from '../scripts/hero-columns';
   const root = document.querySelector<HTMLElement>('[data-hero]');
-  if (root) startSlideshow(root);
+  if (root) startColumns(root);
 </script>
 
 <style>
-  .hero { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: hidden; isolation: isolate; background: var(--carbon); }
-  .slides { position: absolute; inset: 0; z-index: -1; }
-  .hero-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos);
-    opacity: 0; filter: brightness(.6) contrast(1.15) saturate(.9) sepia(.12); will-change: opacity, transform; }
-  .hero-slide.is-on { opacity: 1; }
-  @media (min-width: 900px) { .hero-slide { object-position: 50% 40%; } }
-  .slides::after { content: ''; position: absolute; inset: 0; background: rgba(13, 12, 11, .25); }
-  .hero-body { display: grid; gap: clamp(18px, 2.4vw, 28px); padding-top: 140px; padding-bottom: clamp(96px, 12vw, 132px); }
-  .rating { font-weight: 600; font-size: var(--t-md); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-  .rating b { font-family: var(--f-titulo); font-weight: 400; font-size: 1.6rem; color: var(--oro-claro); }
-  .stars { color: var(--oro); display: inline-flex; gap: 2px; align-self: center; }
-  .stars :global(svg) { fill: currentColor; }
-  h1 { font-size: clamp(3.4rem, 13.5vw, 12.5rem); line-height: .9; display: grid; }
-  .gold { color: var(--oro-claro); }
+  .hero { position: relative; min-height: 100svh; overflow: hidden; isolation: isolate; background: var(--carbon); display: grid; }
+  /* columnas: a la derecha en escritorio, detrás del texto (oscurecidas) en celular */
+  .cols { position: absolute; z-index: -1; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 8px; }
+  .cols::after { content: ''; position: absolute; inset: 0; background: rgba(13, 12, 11, .62); }
+  .hero-col { overflow: hidden; position: relative; }
+  .track { will-change: transform; }
+  /* margen en cada foto (no gap) para que la mitad del carril sea exacta y el bucle no salte */
+  .track img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; margin-bottom: 8px; filter: contrast(1.1) saturate(1.05) sepia(.1); }
+  .track img.framed { outline: 6px solid var(--oro); outline-offset: -6px; }
+  .hero-body { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding-top: 120px; padding-bottom: 120px; }
+  h1 { display: grid; line-height: .82; }
+  .name { font-size: clamp(5.5rem, 27vw, 13rem); letter-spacing: -0.015em; }
+  .kind { font-size: clamp(2.6rem, 13vw, 6.2rem); color: var(--oro-claro); line-height: .95; }
+  .bottom { display: grid; gap: 22px; max-width: 44ch; }
+  .lead { font-size: var(--t-md); font-weight: 500; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-  .meta { position: absolute; right: var(--gutter); bottom: 32px; display: grid; justify-items: end; gap: 12px; color: var(--hueso); font-weight: 600; font-size: var(--t-sm); }
-  .bars { display: flex; gap: 6px; }
-  .bars i { display: block; width: 36px; height: 3px; background: rgba(241, 235, 223, .3); position: relative; overflow: hidden; }
-  .bars i::after { content: ''; position: absolute; inset: 0; background: var(--oro-claro); transform: scaleX(var(--p, 0)); transform-origin: left; }
-  @media (max-width: 899px) { .hero-body { padding-bottom: 150px; } .meta { left: var(--gutter); right: auto; bottom: 104px; justify-items: start; } .cap { display: none; } }
+  .stars span[aria-hidden] { display: inline-flex; gap: 4px; color: var(--oro-claro); }
+  .stars :global(svg) { fill: currentColor; }
+  @media (min-width: 900px) {
+    .cols { left: auto; right: var(--gutter); top: 80px; width: 52%; padding: 0; gap: 12px; }
+    .cols::after { display: none; }
+    .track img { margin-bottom: 12px; }
+    .hero-body { padding-top: 150px; padding-bottom: 56px; }
+    .hero-body > * { max-width: 42%; }
+    .name { font-size: clamp(6rem, 11.5vw, 13rem); }
+    .kind { font-size: clamp(2.6rem, 5.4vw, 6.2rem); }
+  }
 </style>

@@ -1,31 +1,31 @@
 import { test, expect } from '@playwright/test';
 
-const current = (page: import('@playwright/test').Page) =>
-  page.locator('.hero-slide').evaluateAll((els) => els.findIndex((e) => e.classList.contains('is-on')));
+const trackY = (page: import('@playwright/test').Page) =>
+  page.locator('[data-hero-track]').first().evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).m42);
 
-test.describe('galería de la portada', () => {
-  test('avanza sola a la siguiente foto', async ({ page }) => {
+test.describe('portada: columnas de fotos', () => {
+  test('las columnas se mueven solas', async ({ page }) => {
     await page.goto('/');
-    expect(await current(page)).toBe(0);
-    await expect.poll(() => current(page), { timeout: 9000 }).toBeGreaterThan(0);
+    const a = await trackY(page);
+    await page.waitForTimeout(2000);
+    expect(await trackY(page)).not.toBe(a);
   });
 
   test.describe('con "reducir movimiento"', () => {
     test.use({ reducedMotion: 'reduce' });
-    test('se queda en la primera foto', async ({ page }) => {
+    test('las columnas se quedan quietas', async ({ page }) => {
       await page.goto('/');
-      await page.waitForTimeout(8000);
-      expect(await current(page)).toBe(0);
+      const a = await trackY(page);
+      await page.waitForTimeout(2000);
+      expect(await trackY(page)).toBe(a);
     });
   });
 
   test.describe('sin JavaScript', () => {
     test.use({ javaScriptEnabled: false });
-    test('se ve la primera foto y el titular', async ({ page }) => {
+    test('se ven las fotos y el titular', async ({ page }) => {
       await page.goto('/');
-      const first = page.locator('.hero-slide').first();
-      await expect(first).toBeVisible();
-      expect(await first.evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+      await expect(page.locator('[data-hero] img').first()).toBeVisible();
       await expect(page.locator('h1')).toBeVisible();
     });
   });
