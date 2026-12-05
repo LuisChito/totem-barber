@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import ServiceTotem from '../components/ServiceTotem.astro';
+import BarberCard from '../components/BarberCard.astro';
+import Gallery from '../components/Gallery.astro';
+import Reviews from '../components/Reviews.astro';
+import Location from '../components/Location.astro';
+import Faq from '../components/Faq.astro';
+import { getBusiness, getServices, getBarbers } from '../lib/api';
+import { buildFaqJsonLd } from '../lib/seo';
+import { buildFaq } from '../lib/faq';
+import { responsive } from '../lib/images';
+import { PHOTOS } from '../data/photos';
+
+const business = await getBusiness();
+const services = await getServices();
+const barbers = await getBarbers();
+const FAQ = buildFaq(services, business);
+const visita = responsive('instagram', 'toalla-vapor');
+---
+<Base
+  title="Tótem Barber Studio | Barbería en Mérida, Yucatán"
+  description={`Barbería en Mérida: cortes, fade, barba con toalla caliente, faciales y cejas. ${business.rating.value.toFixed(1)} en ${business.rating.count} reseñas. Agenda tu cita en línea en Tótem Barber Studio, Francisco de Montejo.`}
+  path="/"
+  jsonLd={[buildFaqJsonLd(FAQ)]}
+>
+  <Hero business={business} />
+
+  <section class="section on-oro precios-sec" id="servicios" aria-labelledby="servicios-title" data-reveal-group>
+    <div class="wrap">
+      <h2 id="servicios-title" class="precios-title" data-reveal>Precios fijos, sin sorpresas</h2>
+      <ServiceTotem services={services} />
+      <div class="visita">
+        <img src={visita.src} srcset={visita.srcset} sizes="(min-width: 900px) 40vw, 100vw" width={visita.width} height={visita.height}
+          alt={PHOTOS['toalla-vapor'].alt} loading="lazy" decoding="async" data-reveal />
+        <div class="visita-text" data-reveal>
+          <h3>En cada visita</h3>
+          <p>Toalla caliente, vapor de ozono, mascarilla negra para puntos negros y una bebida de cortesía mientras te atendemos. Va incluido, no se cobra aparte.</p>
+          <a class="visita-link" href="/servicios">Ver qué incluye cada servicio</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Gallery instagram={business.instagram} />
+
+  <section class="section on-tinto" id="equipo" aria-labelledby="equipo-title" data-reveal-group>
+    <div class="wrap">
+      <div class="equipo-head">
+        <h2 id="equipo-title" class="equipo-title" data-reveal>Elige a tu barbero</h2>
+        <p class="lead" data-reveal>Fade, tijera, grecas y barba a navaja. Agenda con quien prefieras o con el primero disponible.</p>
+      </div>
+      <div class="team">{barbers.map((b) => <BarberCard barber={b} />)}</div>
+    </div>
+  </section>
+
+  <Reviews rating={business.rating} />
+  <Location business={business} />
+  <Faq items={FAQ} />
+
+  <section class="section on-oro cierre" id="cierre" aria-labelledby="cierre-title" data-reveal-group>
+    <div class="wrap cierre-body">
+      <h2 id="cierre-title" data-reveal>Tu silla te espera en Montejo</h2>
+      <p class="lead" data-reveal>Elige servicio, barbero y horario. Te confirmamos al momento y te recordamos por WhatsApp.</p>
+      <a class="btn btn-carbon" href="/agendar" data-reveal>Agenda tu corte</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .precios-title { font-size: clamp(3rem, 1rem + 7vw, 8rem); line-height: .92; max-width: 15ch; text-wrap: balance; margin-bottom: clamp(24px, 4vw, 48px); }
+  .visita { display: grid; gap: clamp(24px, 4vw, 56px); margin-top: clamp(56px, 8vw, 112px); align-items: center; }
+  @media (min-width: 900px) { .visita { grid-template-columns: 5fr 6fr; } }
+  .visita img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: contrast(1.1) saturate(1.05) sepia(.1); }
+  .visita-text { display: grid; gap: 16px; justify-items: start; }
+  .visita-text h3 { font-size: clamp(2.4rem, 1.2rem + 4vw, 4.5rem); }
+  .visita-text p { font-size: var(--t-md); font-weight: 500; max-width: 46ch; }
+  .visita-link { font-weight: 700; text-decoration-thickness: 2px; min-height: 44px; display: inline-flex; align-items: center; }
+  .equipo-head { display: grid; gap: 16px; margin-bottom: clamp(40px, 6vw, 80px); }
+  @media (min-width: 900px) { .equipo-head { grid-template-columns: 7fr 4fr; align-items: end; } }
+  .equipo-title { color: var(--oro-claro); font-size: clamp(3rem, 1rem + 8vw, 8.5rem); line-height: .92; }
+  .team { display: grid; gap: clamp(40px, 5vw, 32px); }
+  @media (min-width: 720px) { .team { grid-template-columns: repeat(3, 1fr); } }
+  .cierre-body { display: grid; gap: 24px; justify-items: start; }
+  .cierre h2 { font-size: clamp(3rem, 1rem + 7vw, 8.5rem); line-height: .92; max-width: 17ch; text-wrap: balance; }
+  .cierre .lead { font-weight: 600; }
+</style>

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /cita
+
+Sitemap: https://totembarber.mx/sitemap-index.xml

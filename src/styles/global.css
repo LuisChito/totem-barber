@@ -1,0 +1,80 @@
+/* Tótem Barber Studio — sistema visual "calle oscura": carbón, bloques de oro y tinto, Anton + Inter Tight. */
+@import '@fontsource/anton';
+@import '@fontsource-variable/inter-tight';
+
+:root {
+  --carbon: #0d0c0b;
+  --carbon-2: #171513;
+  --oro: #d4a72c;
+  --oro-claro: #f0c64a;
+  --tinto: #5a1a14;
+  --hueso: #f1ebdf;
+  --gris: #bdb5a7;      /* solo notas secundarias */
+  --campo: #3a3631;     /* borde de campos de formulario */
+  --ok: #7fc89a;
+  --error: #f0a08a;
+
+
+  --f-titulo: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+  --f-body: 'Inter Tight Variable', 'Inter Tight', system-ui, sans-serif;
+
+  /* pocos tamaños: texto, título de sección, titular gigante */
+  --t-sm: 0.9375rem;
+  --t-base: 1.0625rem;
+  --t-md: 1.1875rem;
+  --t-lg: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem);
+  --t-xl: clamp(2.4rem, 1.2rem + 5vw, 6rem);
+  --t-2xl: clamp(3rem, 1rem + 8vw, 9rem);
+
+  --gutter: 20px;
+  --max: 1320px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  /* anillo doble: se lee sobre oro, sobre carbón y sobre fotos */
+  --focus: 0 0 0 3px var(--carbon), 0 0 0 5px var(--oro-claro);
+  color-scheme: dark;
+}
+@media (min-width: 720px) { :root { --gutter: 32px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--carbon); color: var(--hueso); font: 400 var(--t-base)/1.5 var(--f-body); overflow-x: hidden; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--oro-claro); text-underline-offset: 4px; }
+h1, h2, h3 { font-family: var(--f-titulo); font-weight: 400; line-height: .9; margin: 0; letter-spacing: -0.01em; text-transform: uppercase; }
+h2 { font-size: var(--t-xl); }
+h3 { font-size: var(--t-lg); }
+p { margin: 0; }
+:focus-visible { outline: none; box-shadow: var(--focus); } /* taste-skill-ignore: anillo de foco, solo al enfocar */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: -999px; top: 8px; z-index: 100; background: var(--oro); color: var(--carbon); padding: 12px 16px; font-weight: 700; }
+.skip:focus { left: 8px; }
+
+.wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+.section { padding: clamp(80px, 12vw, 200px) 0; }
+.section-head { display: grid; gap: 16px; max-width: 70ch; margin-bottom: clamp(32px, 5vw, 64px); }
+.display { font-family: var(--f-titulo); font-weight: 400; text-transform: uppercase; line-height: .92; letter-spacing: -0.01em; font-size: var(--t-2xl); }
+.lead { font-size: var(--t-md); max-width: 60ch; }
+.muted { color: var(--gris); }
+
+/* bloques de color completos */
+.on-oro { background: var(--oro); color: var(--carbon); }
+.on-oro a:not(.btn) { color: var(--carbon); }
+.on-oro .btn { color: var(--carbon); border-color: var(--carbon); }
+.on-oro .btn-carbon { color: var(--oro-claro); }
+.on-tinto { background: var(--tinto); color: var(--hueso); }
+
+/* botones: planos, esquinas rectas */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px;
+  font: 700 var(--t-base)/1 var(--f-body); text-decoration: none; cursor: pointer; border: 2px solid var(--hueso); color: var(--hueso); background: transparent;
+  transition: transform .15s var(--ease), background-color .2s var(--ease), color .2s var(--ease); }
+.btn:hover { background: var(--hueso); color: var(--carbon); }
+.btn:active { transform: translateY(1px) scale(.98); }
+.btn:focus-visible { box-shadow: var(--focus); } /* taste-skill-ignore: anillo de foco, solo al enfocar */
+.btn-ghost { background: transparent; }
+.btn-oro { background: var(--oro); color: var(--carbon); border-color: var(--oro); }
+.btn-oro:hover { background: var(--oro-claro); border-color: var(--oro-claro); color: var(--carbon); }
+.btn-carbon { background: var(--carbon); color: var(--oro-claro); border-color: var(--carbon); }
+.btn-carbon:hover { background: var(--carbon-2); border-color: var(--carbon-2); color: var(--oro-claro); }
+.btn svg { width: 20px; height: 20px; flex: none; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

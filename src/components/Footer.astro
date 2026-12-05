@@ -1,0 +1,62 @@
+---
+import type { Business } from '../lib/types';
+import { DAY_NAMES, hour12, waLink } from '../lib/format';
+interface Props { business: Business }
+const { business: b } = Astro.props;
+const order = [1, 2, 3, 4, 5, 6, 0];
+const wa = waLink(b.phone, 'Hola Tótem, quiero agendar una cita');
+---
+<footer class="site-footer">
+  <div class="wrap grid">
+    <div class="col">
+      <h2 class="h">Dónde</h2>
+      <p>{b.address}{b.city ? `, ${b.city}` : ''}</p>
+      <p><a href={b.maps_url} target="_blank" rel="noopener">Abrir en Google Maps</a></p>
+    </div>
+    <div class="col">
+      <h2 class="h">Horario</h2>
+      <dl class="hours">
+        {order.map((wd) => {
+          const h = b.hours.find((x) => x.weekday === wd);
+          return (<><dt>{DAY_NAMES[wd]}</dt><dd>{h ? `${hour12(h.open)} – ${hour12(h.close)}` : 'Cerrado'}</dd></>);
+        })}
+      </dl>
+    </div>
+    <div class="col">
+      <h2 class="h">Contacto</h2>
+      <p><a href={`tel:${b.phone}`}>{b.phone.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3')}</a></p>
+      <p><a href={wa} target="_blank" rel="noopener">Escríbenos por WhatsApp</a></p>
+      <p><a href={b.instagram} target="_blank" rel="noopener">@totem_barber.studio</a></p>
+    </div>
+    <nav class="col" aria-label="Secciones">
+      <h2 class="h">Secciones</h2>
+      <a href="/servicios/">Servicios y precios</a>
+      <a href="/equipo/">Nuestros barberos</a>
+      <a href="/agendar/">Agendar cita</a>
+      <a href="/cita/">Consultar mi cita</a>
+    </nav>
+  </div>
+  <p class="giant" aria-hidden="true">Tótem</p>
+  <div class="wrap legal">
+    <p>© {new Date().getFullYear()} Tótem Barber Studio · Mérida, Yucatán</p>
+    <a href="/aviso-de-privacidad">Aviso de privacidad</a>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--carbon-2); padding: clamp(64px, 8vw, 112px) 0 calc(96px + env(safe-area-inset-bottom)); overflow: hidden; }
+  @media (min-width: 900px) { .site-footer { padding-bottom: 32px; } }
+  .grid { display: grid; gap: 40px; }
+  @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+  .col { display: grid; gap: 10px; align-content: start; }
+  .col a { color: var(--hueso); text-decoration: underline; text-decoration-color: var(--oro); text-underline-offset: 5px; min-height: 32px; display: inline-flex; align-items: center; }
+  .col a:hover { color: var(--oro-claro); }
+  .h { font-size: 1.75rem; color: var(--oro-claro); margin-bottom: 6px; }
+  .hours { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; margin: 0; }
+  .hours dd { margin: 0; font-variant-numeric: tabular-nums; }
+  /* el nombre a todo lo ancho, decorativo */
+  .giant { font-family: var(--f-titulo); text-transform: uppercase; color: var(--oro); font-size: 30vw; line-height: .9; text-align: center; margin: 0; padding-top: .32em; /* deja espacio al acento y al alto real de Anton */ letter-spacing: -0.02em; white-space: nowrap; }
+  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: var(--t-sm); color: var(--gris); }
+  .legal a { color: var(--hueso); min-height: 44px; display: inline-flex; align-items: center; }
+</style>

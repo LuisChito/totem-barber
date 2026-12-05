@@ -1,0 +1,33 @@
+---
+interface Props { items: { q: string; a: string }[] }
+const { items } = Astro.props;
+---
+<section class="section faq-sec" aria-labelledby="faq-title" data-reveal-group>
+  <div class="wrap narrow">
+    <h2 id="faq-title" data-reveal>Preguntas frecuentes</h2>
+    <div class="faq">
+      {items.map((i) => (
+        <details data-reveal>
+          <summary>{i.q}</summary>
+          <p>{i.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq-sec { padding-top: 0; }
+  .narrow { max-width: var(--max); }
+  .faq { max-width: 1040px; }
+  .faq { margin-top: clamp(28px, 4vw, 48px); }
+  .faq { display: grid; gap: 8px; }
+  details { background: var(--carbon-2); padding: 0 clamp(18px, 3vw, 32px); }
+  summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 0; min-height: 44px;
+    font-family: var(--f-titulo); text-transform: uppercase; font-size: clamp(1.4rem, 1rem + 1.4vw, 2.1rem); line-height: 1.05; transition: color .2s var(--ease); }
+  summary:hover { color: var(--oro-claro); }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; color: var(--oro); font-size: 1.4em; line-height: 1; flex: none; transition: transform .2s var(--ease); }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { padding: 0 0 24px; max-width: 64ch; font-size: var(--t-md); }
+</style>

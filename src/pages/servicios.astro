@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import ServiceTotem from '../components/ServiceTotem.astro';
+import { getServices } from '../lib/api';
+const services = await getServices();
+---
+<Base
+  title="Servicios y precios | Tótem Barber Studio Mérida"
+  description="Precios de corte de cabello ($270), barba ($200), corte + barba ($390), cejas ($100) y Tótem Plus ($580) en Mérida. Toalla caliente, ozono y bebida de cortesía."
+  path="/servicios"
+>
+  <section class="section on-oro serv" data-reveal-group>
+    <div class="wrap">
+      <div class="section-head">
+        <h1 class="display" data-reveal>Servicios y precios</h1>
+        <p class="lead" data-reveal>Precios fijos y bebida de cortesía en todos los servicios. Los tiempos son aproximados para que planees tu visita.</p>
+      </div>
+      <ServiceTotem services={services} detailed headingLevel="h2" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .serv { padding-top: clamp(48px, 8vw, 120px); }
+  .serv .lead { font-weight: 600; }
+</style>

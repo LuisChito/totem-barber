@@ -1,0 +1,27 @@
+{
+  "name": "totem-barber",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node scripts/images.mjs --check && astro build",
+    "preview": "astro preview",
+    "images": "node scripts/images.mjs",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "@fontsource-variable/inter-tight": "^5.3.0",
+    "@fontsource/anton": "^5.3.0",
+    "astro": "^7.4.13",
+    "gsap": "^3.15.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "sharp": "^0.35.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

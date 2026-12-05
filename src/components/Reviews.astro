@@ -1,0 +1,34 @@
+---
+import reviews from '../data/reviews.json';
+interface Props { rating: { value: number; count: number } }
+const { rating } = Astro.props;
+import Icon from './Icon.astro';
+const shown = reviews.slice(0, 3);
+---
+<section class="section" id="resenas" aria-labelledby="resenas-title" data-reveal-group>
+  <div class="wrap layout">
+    <div class="score">
+      <h2 id="resenas-title" class="sr-only">Lo que dicen los clientes</h2>
+      <p class="big" aria-label={`${rating.value.toFixed(1)} de 5 estrellas`} data-reveal>{rating.value.toFixed(1)}</p>
+      <p class="stars" aria-hidden="true" data-reveal>{[1, 2, 3, 4, 5].map(() => <Icon name="star" size={28} />)}</p>
+    </div>
+    <ul class="list">
+      {shown.map((r) => (
+        <li class="rv" data-reveal><p class="rv-text">{r.text}</p><p class="rv-name">Resumen de la reseña de {r.name}</p></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .layout { display: grid; gap: clamp(40px, 6vw, 96px); }
+  @media (min-width: 960px) { .layout { grid-template-columns: 5fr 7fr; align-items: start; } }
+  .score { display: grid; gap: 8px; align-content: start; }
+  .big { font-family: var(--f-titulo); font-size: clamp(9rem, 6rem + 14vw, 22rem); line-height: .78; color: var(--oro); letter-spacing: -0.03em; }
+  .stars { color: var(--oro-claro); display: flex; gap: 6px; margin-top: clamp(16px, 2vw, 28px); }
+  .stars :global(svg) { fill: currentColor; }
+  .list { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(32px, 4vw, 56px); }
+  .rv { display: grid; gap: 12px; }
+  .rv-text { font-family: var(--f-titulo); text-transform: uppercase; font-size: clamp(1.4rem, .9rem + 2vw, 2.6rem); line-height: 1.02; }
+  .rv-name { color: var(--oro-claro); font-weight: 700; }
+</style>

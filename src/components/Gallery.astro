@@ -1,0 +1,53 @@
+---
+// Trabajos: fotos reales del Instagram en tamaños mezclados; una enmarcada en oro.
+import { responsive } from '../lib/images';
+import { PHOTOS, type PhotoName } from '../data/photos';
+import Icon from './Icon.astro';
+interface Props { instagram: string }
+const { instagram } = Astro.props;
+const picks: { name: PhotoName; cls: string; sizes: string }[] = [
+  { name: 'textura-fade', cls: 'a', sizes: '(min-width: 900px) 40vw, 100vw' },
+  { name: 'fade-barba', cls: 'b', sizes: '(min-width: 900px) 30vw, 50vw' },
+  { name: 'low-fade-humo', cls: 'c', sizes: '(min-width: 900px) 25vw, 50vw' },
+  { name: 'fade-rizos', cls: 'd', sizes: '(min-width: 900px) 25vw, 50vw' },
+  { name: 'rizos-naturales', cls: 'e', sizes: '(min-width: 900px) 30vw, 50vw' },
+];
+const items = picks.map((p) => ({ ...p, ...PHOTOS[p.name], img: responsive('instagram', p.name) }));
+---
+<section class="section" id="galeria" aria-labelledby="galeria-title" data-reveal-group>
+  <div class="wrap">
+    <div class="head">
+      <h2 id="galeria-title" data-reveal>Salido de la silla</h2>
+      <a class="btn btn-ghost" href={instagram} target="_blank" rel="noopener" data-reveal><Icon name="instagram" /> Ver más en Instagram</a>
+    </div>
+    <div class="works">
+      {items.map((g) => (
+        <figure class={g.cls} data-reveal>
+          <img src={g.img.src} srcset={g.img.srcset} sizes={g.sizes} width={g.img.width} height={g.img.height} alt={g.alt} loading="lazy" decoding="async" />
+          <figcaption>{g.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: clamp(32px, 5vw, 64px); }
+  .works { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  figure { margin: 0; position: relative; overflow: hidden; background: var(--carbon-2); aspect-ratio: 4 / 5; }
+  figure img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.1) saturate(1.1) sepia(.1); transition: transform .6s var(--ease); }
+  figure:hover img { transform: scale(1.04); }
+  figcaption { position: absolute; left: 12px; bottom: 10px; font-weight: 700; font-size: var(--t-sm); background: var(--carbon); padding: 4px 10px; }
+  .a { grid-column: 1 / -1; aspect-ratio: 4 / 5; }
+  /* la del centro enmarcada en oro */
+  .b { background: var(--oro); padding: 2.2%; }
+  .b figcaption { left: calc(2.2% + 12px); bottom: calc(2.2% + 10px); }
+  @media (min-width: 900px) {
+    .works { grid-template-columns: repeat(12, 1fr); grid-auto-rows: minmax(0, auto); gap: 14px; }
+    .a { grid-column: 1 / 6; grid-row: 1 / 3; aspect-ratio: auto; }
+    .b { grid-column: 6 / 10; aspect-ratio: 4 / 5; }
+    .c { grid-column: 10 / 13; aspect-ratio: 3 / 4; align-self: end; }
+    .d { grid-column: 6 / 9; aspect-ratio: 1; }
+    .e { grid-column: 9 / 13; aspect-ratio: 4 / 3; }
+  }
+</style>

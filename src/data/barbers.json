@@ -1,0 +1,5 @@
+[
+  { "id": 1, "slug": "ray", "name": "Ray", "title": "Barbero", "bio": "Conocimiento, técnica y seguridad en cada sesión. Será un gusto atenderte.", "photo_url": "", "service_ids": [1, 2, 3, 4, 5] },
+  { "id": 2, "slug": "leo", "name": "Leo", "title": "Barbero VIP", "bio": "Más de 8 años de experiencia. Especialidad: cortes a tijera, servicio completo VIP, grecas y dibujos.", "photo_url": "", "service_ids": [1, 2, 3, 4, 5] },
+  { "id": 3, "slug": "pablo", "name": "Pablo", "title": "Barbero", "bio": "Cada servicio respaldado por conocimiento y dedicación para lograr el estilo exacto que deseas. No solo es un corte, es una inversión en tu imagen.", "photo_url": "", "service_ids": [1, 2, 3, 4, 5] }
+]

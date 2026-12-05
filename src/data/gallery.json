@@ -1,0 +1,38 @@
+[
+  {
+    "name": "cliente-en-silla",
+    "alt": "Cliente en la silla de barbería de Tótem en Mérida",
+    "w": 489,
+    "h": 869
+  },
+  {
+    "name": "fade-con-barba",
+    "alt": "Fade con barba perfilada en Tótem Barber Studio",
+    "w": 489,
+    "h": 869
+  },
+  {
+    "name": "fade-con-diseno",
+    "alt": "Fade bajo con diseño de líneas a navaja",
+    "w": 489,
+    "h": 869
+  },
+  {
+    "name": "fade-texturizado",
+    "alt": "Corte fade con textura rizada en Tótem Barber Studio",
+    "w": 488,
+    "h": 869
+  },
+  {
+    "name": "momentos-totem",
+    "alt": "Corte clásico con degradado en Tótem Barber Studio",
+    "w": 489,
+    "h": 625
+  },
+  {
+    "name": "rizos-raya-lateral",
+    "alt": "Corte con rizos y raya lateral marcada",
+    "w": 489,
+    "h": 869
+  }
+]

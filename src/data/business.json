@@ -1,0 +1,18 @@
+{
+  "name": "Tótem Barber Studio",
+  "phone": "9902065981",
+  "email": "totembarberstudio@gmail.com",
+  "instagram": "https://www.instagram.com/totem_barber.studio/",
+  "address": "Calle 36 No. 252, Francisco de Montejo III",
+  "city": "Mérida, Yucatán",
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=T%C3%B3tem+Barber+Studio+Calle+36+252+Francisco+de+Montejo+III+M%C3%A9rida",
+  "hours": [
+    { "weekday": 0, "open": "11:00", "close": "17:00" },
+    { "weekday": 1, "open": "11:00", "close": "20:00" },
+    { "weekday": 3, "open": "11:00", "close": "20:00" },
+    { "weekday": 4, "open": "11:00", "close": "20:00" },
+    { "weekday": 5, "open": "11:00", "close": "20:00" },
+    { "weekday": 6, "open": "11:00", "close": "20:00" }
+  ],
+  "rating": { "value": 5, "count": 18 }
+}

@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import { getBusiness, apiBase } from '../lib/api';
+const b = await getBusiness();
+const config = { api: apiBase(), phone: b.phone };
+---
+<Base title="Mi cita | Tótem Barber Studio" description="Consulta o cancela tu cita en Tótem Barber Studio con tu código." path="/cita" noindex>
+  <section class="section">
+    <div class="wrap narrow">
+      <h1>Mi cita</h1>
+      <div id="cita" class="cita" aria-live="polite"><p class="muted">Cargando…</p></div>
+    </div>
+  </section>
+  <script type="application/json" id="cita-config" set:html={JSON.stringify(config)} />
+</Base>
+
+<script>
+  import { mountCita } from '../scripts/cita';
+  mountCita(document.getElementById('cita')!, JSON.parse(document.getElementById('cita-config')!.textContent || '{}'));
+</script>
+
+<style>
+  .narrow { max-width: 640px; }
+  h1 { font-size: var(--t-xl); margin-bottom: 24px; }
+</style>
+
+<style is:global>
+  .cita { display: grid; gap: 18px; }
+  .cita-card { background: var(--carbon-2);  padding: 22px; display: grid; gap: 12px; }
+  .cita-code { font-family: var(--f-titulo); font-size: 2.4rem; color: var(--oro-claro); line-height: 1; letter-spacing: .04em; }
+  .status { justify-self: start; padding: 4px 12px;  font-weight: 600; font-size: var(--t-sm); background: #1e2a3a; color: #9cc3f5; }
+  .status-en_curso { background: var(--carbon); color: var(--oro-claro); }
+  .status-completada { background: #173022; color: var(--ok); }
+  .status-cancelada, .status-no_asistio { background: #3a1d17; color: var(--error); }
+  .cita-row { display: flex; justify-content: space-between; gap: 12px; }
+
+  .cita-row span:first-child { color: var(--gris); }
+  .cita-form { display: grid; gap: 10px; }
+  .cita-form label { font-weight: 600; font-size: var(--t-sm); }
+  .cita-form input { min-height: 48px; padding: 10px 14px; background: var(--carbon); border: 2px solid var(--campo);  color: var(--hueso); font: 400 1rem var(--f-body); }
+  .cita-form input:focus { outline: none; border-color: var(--oro); }
+  .cita-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cita-err { color: var(--error); font-size: var(--t-sm); }
+</style>

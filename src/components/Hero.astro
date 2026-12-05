@@ -1,0 +1,82 @@
+---
+// Portada "tótem de fotos": el nombre al frente y tres columnas de cortes reales que suben y bajan despacio.
+import { responsive } from '../lib/images';
+import { PHOTOS, type PhotoName } from '../data/photos';
+import { waLink } from '../lib/format';
+import Icon from './Icon.astro';
+import type { Business } from '../lib/types';
+interface Props { business: Business }
+const { business: b } = Astro.props;
+const columns: { dir: 'up' | 'down'; speed: number; photos: PhotoName[] }[] = [
+  { dir: 'up', speed: 44, photos: ['maquina-fade', 'fade-barba', 'rizos-naturales', 'toalla-vapor', 'cliente-canas'] },
+  { dir: 'down', speed: 52, photos: ['textura-fade', 'mascarilla-negra', 'fade-rizos', 'barbero-en-silla', 'equipo-fachada'] },
+  { dir: 'up', speed: 40, photos: ['low-fade-humo', 'espejo-corte', 'fade-alto-barba', 'cliente-sillon', 'rizos-fade-bajo'] },
+];
+const COPIES = 3; // tres copias: el carril cubre la columna aun en celulares altos
+const cols = columns.map((c) => ({ ...c, items: c.photos.map((n) => ({ ...PHOTOS[n], img: responsive('instagram', n) })) }));
+---
+<section class="hero" data-hero aria-labelledby="hero-title">
+  <div class="cols" aria-hidden="true">
+    {cols.map((c, ci) => (
+      <div class="hero-col">
+        <div class="track" data-hero-track data-dir={c.dir} data-speed={c.speed} data-copies={COPIES}>
+          {Array.from({ length: COPIES }, (_, copy) => copy).map((copy) => c.items.map((p, i) => (
+            <img src={p.img.src} srcset={p.img.srcset} sizes="(min-width: 900px) 17vw, 34vw" width={p.img.width} height={p.img.height}
+              alt=""
+              class:list={{ framed: ci === 1 && i % 3 === 1 }}
+              fetchpriority={copy === 0 && ci === 0 && i === 0 ? 'high' : undefined}
+              loading={copy === 0 && i === 0 ? undefined : 'lazy'} decoding="async" />
+          )))}
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="wrap hero-body">
+    <h1 id="hero-title"><span class="name">Tótem</span> <span class="kind">Barber Studio</span></h1>
+    <div class="bottom">
+      <p class="lead">Barbería en Francisco de Montejo, Mérida. Fade, barba a navaja, toalla caliente y una bebida mientras esperas.</p>
+      <div class="actions">
+        <a class="btn btn-oro" href="/agendar">Agenda tu corte</a>
+        <a class="btn btn-ghost" href={waLink(b.phone, 'Hola Tótem, quiero agendar una cita')} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a>
+      </div>
+      <p class="stars"><span aria-hidden="true">{[1, 2, 3, 4, 5].map(() => <Icon name="star" size={20} />)}</span><span class="sr-only">Calificación 5 de 5</span></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startColumns } from '../scripts/hero-columns';
+  const root = document.querySelector<HTMLElement>('[data-hero]');
+  if (root) startColumns(root);
+</script>
+
+<style>
+  .hero { position: relative; overflow: hidden; isolation: isolate; background: var(--carbon); display: grid; }
+  /* celular: el texto primero y las columnas debajo, como su propia franja; escritorio: a la derecha */
+  .cols { position: relative; order: 2; height: 440px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 8px; }
+  .hero-col { overflow: hidden; position: relative; }
+  .track { will-change: transform; }
+  /* margen en cada foto (no gap) para que la mitad del carril sea exacta y el bucle no salte */
+  .track img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; margin-bottom: 8px; filter: contrast(1.1) saturate(1.05) sepia(.1); }
+  .track img.framed { outline: 6px solid var(--oro); outline-offset: -6px; }
+  .hero-body { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; padding-top: 96px; padding-bottom: 28px; }
+  h1 { display: grid; line-height: .82; }
+  .name { font-size: clamp(5.5rem, 27vw, 13rem); letter-spacing: -0.015em; }
+  .kind { font-size: clamp(2.6rem, 13vw, 5.4rem); color: var(--oro-claro); line-height: .95; white-space: nowrap; }
+  .bottom { display: grid; gap: 18px; max-width: 44ch; }
+  .lead { font-size: var(--t-md); font-weight: 500; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .stars span[aria-hidden] { display: inline-flex; gap: 4px; color: var(--oro-claro); }
+  .stars :global(svg) { fill: currentColor; }
+  @media (min-width: 900px) {
+    .hero { min-height: 100svh; }
+    /* alineadas al mismo contenedor centrado que el texto */
+    .cols { position: absolute; z-index: -1; height: auto; bottom: 0; left: auto; right: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter))); top: 80px;
+      width: calc((min(100%, var(--max)) - 2 * var(--gutter)) * .54); padding: 0; gap: 12px; }
+    .track img { margin-bottom: 12px; }
+    .hero-body { padding-top: 150px; padding-bottom: 56px; }
+    .hero-body > * { max-width: 42%; }
+    .name { font-size: clamp(6rem, 11.5vw, 13rem); }
+    .kind { font-size: clamp(2.6rem, 5.4vw, 5.4rem); }
+  }
+</style>

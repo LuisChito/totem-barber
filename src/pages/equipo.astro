@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import BarberCard from '../components/BarberCard.astro';
+import { getBarbers } from '../lib/api';
+const barbers = await getBarbers();
+---
+<Base
+  title="Nuestros barberos | Tótem Barber Studio"
+  description={`Conoce a ${barbers.map((b) => b.name).join(', ')}: barberos en Mérida especialistas en fade, cortes a tijera, grecas y barba. Agenda con tu barbero favorito.`}
+  path="/equipo"
+>
+  <section class="section on-tinto eq" data-reveal-group>
+    <div class="wrap">
+      <div class="section-head">
+        <h1 class="display" data-reveal>Nuestros barberos</h1>
+        <p class="lead">Cada uno tiene su estilo. Agenda con quien prefieras o deja que te asignemos al primero disponible.</p>
+      </div>
+      <div class="team">{barbers.map((b) => <BarberCard barber={b} headingLevel="h2" />)}</div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .eq { padding-top: clamp(48px, 8vw, 120px); }
+  .eq h1 { color: var(--oro-claro); }
+  .team { display: grid; gap: 48px; }
+  @media (min-width: 720px) { .team { grid-template-columns: repeat(3, 1fr); gap: 32px; } }
+</style>
