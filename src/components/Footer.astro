@@ -36,12 +36,34 @@ const wa = waLink(b.phone, 'Hola Tótem, quiero agendar una cita');
       <a href="/cita/">Consultar mi cita</a>
     </nav>
   </div>
-  <p class="giant" aria-hidden="true">Tótem</p>
+  <div class="giant-wrap" data-clipper-stage aria-hidden="true">
+    <p class="giant">Tótem</p>
+    <span class="clipper"><svg viewBox="0 0 240 80" width="240" height="80" focusable="false">
+      <path d="M0 52 C 10 34, 20 66, 32 44" fill="none" stroke="#bdb5a7" stroke-width="5" stroke-linecap="round" />
+      <rect x="30" y="18" width="150" height="44" rx="20" fill="#f1ebdf" />
+      <rect x="56" y="26" width="5" height="28" rx="2" fill="#0d0c0b" />
+      <rect x="68" y="26" width="5" height="28" rx="2" fill="#0d0c0b" />
+      <rect x="80" y="26" width="5" height="28" rx="2" fill="#0d0c0b" />
+      <rect x="116" y="25" width="30" height="11" rx="5" fill="#d4a72c" />
+      <rect x="176" y="12" width="16" height="56" rx="3" fill="#0d0c0b" />
+      <g fill="#bdb5a7">
+        <rect x="192" y="13" width="14" height="4" /><rect x="192" y="20" width="14" height="4" /><rect x="192" y="27" width="14" height="4" />
+        <rect x="192" y="34" width="14" height="4" /><rect x="192" y="41" width="14" height="4" /><rect x="192" y="48" width="14" height="4" />
+        <rect x="192" y="55" width="14" height="4" /><rect x="192" y="62" width="14" height="4" />
+      </g>
+    </svg></span>
+  </div>
   <div class="wrap legal">
     <p>© {new Date().getFullYear()} Tótem Barber Studio · Mérida, Yucatán</p>
     <a href="/aviso-de-privacidad">Aviso de privacidad</a>
   </div>
 </footer>
+
+<script>
+  import { startClipper } from '../scripts/footer-clipper';
+  const stage = document.querySelector<HTMLElement>('[data-clipper-stage]');
+  if (stage) startClipper(stage);
+</script>
 
 <style>
   .site-footer { background: var(--carbon-2); padding: clamp(64px, 8vw, 112px) 0 calc(96px + env(safe-area-inset-bottom)); overflow: hidden; }
@@ -57,6 +79,10 @@ const wa = waLink(b.phone, 'Hola Tótem, quiero agendar una cita');
   .hours dd { margin: 0; font-variant-numeric: tabular-nums; }
   /* el nombre a todo lo ancho, decorativo */
   .giant { font-family: var(--f-titulo); text-transform: uppercase; color: var(--oro); font-size: 30vw; line-height: .9; text-align: center; margin: 0; padding-top: .32em; /* deja espacio al acento y al alto real de Anton */ letter-spacing: -0.02em; white-space: nowrap; }
+  /* la máquina solo aparece cuando el script la anima (sin JS o con "reducir movimiento" no se ve) */
+  .giant-wrap { position: relative; }
+  .clipper { position: absolute; left: 0; top: 0; width: 38vw; visibility: hidden; pointer-events: none; }
+  .clipper svg { display: block; width: 100%; height: auto; }
   .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: var(--t-sm); color: var(--gris); }
   .legal a { color: var(--hueso); min-height: 44px; display: inline-flex; align-items: center; }
 </style>

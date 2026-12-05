@@ -53,3 +53,48 @@ for (const width of [360, 768, 1440, 1920]) {
     });
   });
 }
+
+const giantInset = (page: import('@playwright/test').Page) =>
+  page.locator('.site-footer .giant').evaluate((e) => {
+    const m = getComputedStyle(e).clipPath.match(/inset\(([^)]*)\)/);
+    return m ? parseFloat(m[1].split(/\s+/)[1] ?? m[1]) : 0; // lado derecho
+  });
+
+test.describe('pie: la máquina rapa el TÓTEM', () => {
+  test('al llegar al pie, la máquina cruza de izquierda a derecha y deja el nombre completo', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.site-footer .giant').scrollIntoViewIfNeeded();
+    const xs: number[] = [];
+    const insets: number[] = [];
+    for (let i = 0; i < 12; i++) {
+      xs.push(await page.locator('.site-footer .clipper').evaluate((e) => e.getBoundingClientRect().left));
+      insets.push(await giantInset(page));
+      await page.waitForTimeout(120);
+    }
+    expect(Math.max(...insets)).toBeGreaterThan(0);
+    expect(xs[xs.length - 1]).toBeGreaterThan(xs[0]);
+    await page.waitForTimeout(2500);
+    expect(await giantInset(page)).toBe(0);
+  });
+
+  test.describe('con "reducir movimiento"', () => {
+    test.use({ reducedMotion: 'reduce' });
+    test('el nombre se ve completo y no hay máquina', async ({ page }) => {
+      await page.goto('/');
+      await page.locator('.site-footer .giant').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
+      expect(await giantInset(page)).toBe(0);
+      await expect(page.locator('.site-footer .clipper')).toBeHidden();
+    });
+  });
+
+  test.describe('sin JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+    test('el nombre se ve completo y no hay máquina', async ({ page }) => {
+      await page.goto('/');
+      await expect(page.locator('.site-footer .giant')).toBeVisible();
+      expect(await giantInset(page)).toBe(0);
+      await expect(page.locator('.site-footer .clipper')).toBeHidden();
+    });
+  });
+});
